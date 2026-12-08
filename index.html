@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Emberfall</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <!-- Title Screen -->
+  <div id="screen-title" class="screen active">
+    <div class="title-content">
+      <h1 class="game-title">Emberfall</h1>
+      <div class="title-art">
+        <canvas id="title-canvas" width="320" height="180"></canvas>
+      </div>
+      <nav class="title-menu">
+        <button id="btn-continue" class="menu-btn" disabled>Continue</button>
+        <button id="btn-new" class="menu-btn">New Game</button>
+        <button id="btn-journal" class="menu-btn">Journal</button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- Journal Screen -->
+  <div id="screen-journal" class="screen">
+    <div class="journal-content">
+      <h2>Journal</h2>
+      <div id="endings-list" class="endings-list"></div>
+      <button id="btn-journal-back" class="menu-btn">Back</button>
+    </div>
+  </div>
+
+  <!-- Game Screen -->
+  <div id="screen-game" class="screen">
+    <div id="hud">
+      <div class="hud-left">
+        <div class="hp-bar-container">
+          <div class="hp-bar-fill" id="hp-fill"></div>
+          <span class="hp-text" id="hp-text">20/20</span>
+        </div>
+        <div class="stats">
+          <span class="stat">⚔<span id="stat-atk">3</span></span>
+          <span class="stat">🛡<span id="stat-def">1</span></span>
+          <span class="stat">💰<span id="stat-gold">0</span></span>
+        </div>
+      </div>
+      <div class="hud-right">
+        <button id="btn-bag" class="bag-btn" title="Inventory">🎒</button>
+      </div>
+    </div>
+
+    <div id="scene-container">
+      <canvas id="scene-canvas" width="160" height="90"></canvas>
+      <canvas id="enemy-canvas" width="32" height="32"></canvas>
+    </div>
+
+    <div id="story-panel">
+      <div id="story-text"></div>
+      <div id="choices"></div>
+    </div>
+
+    <div id="combat-panel" class="hidden">
+      <div id="combat-ui">
+        <div id="combat-scene">
+          <canvas id="combat-scene-canvas" width="160" height="90"></canvas>
+          <canvas id="combat-player-sprite" width="32" height="32"></canvas>
+          <canvas id="combat-enemy-sprite" width="32" height="32"></canvas>
+        </div>
+        <div class="combat-stats">
+          <div class="combat-hp">
+            <span class="label">You</span>
+            <div class="combat-hp-bar"><div class="combat-hp-fill" id="combat-player-hp"></div></div>
+          </div>
+          <div class="combat-hp">
+            <span class="label" id="combat-enemy-name">Enemy</span>
+            <div class="combat-hp-bar"><div class="combat-hp-fill enemy" id="combat-enemy-hp"></div></div>
+          </div>
+        </div>
+        <div id="combat-log"></div>
+        <div id="combat-actions">
+          <button class="combat-btn" data-action="attack">Attack</button>
+          <button class="combat-btn" data-action="defend">Defend</button>
+          <button class="combat-btn" data-action="item">Item</button>
+          <button class="combat-btn" data-action="flee">Flee</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ending Screen -->
+  <div id="screen-ending" class="screen">
+    <div class="ending-content">
+      <div id="ending-banner" class="ending-banner"></div>
+      <h2 id="ending-title"></h2>
+      <p id="ending-count"></p>
+      <button id="btn-restart" class="menu-btn">Play Again</button>
+    </div>
+  </div>
+
+  <!-- Game Over Screen -->
+  <div id="screen-gameover" class="screen">
+    <div class="gameover-content">
+      <h2>You Have Fallen</h2>
+      <p>The ember fades...</p>
+      <button id="btn-gameover-restart" class="menu-btn">Try Again</button>
+    </div>
+  </div>
+
+  <!-- Inventory Modal -->
+  <div id="modal-inventory" class="modal hidden">
+    <div class="modal-content">
+      <h3>Inventory</h3>
+      <div id="inventory-grid" class="inventory-grid"></div>
+      <button id="btn-close-inventory" class="menu-btn">Close</button>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+</div>
+
+<!-- Data files (load order matters, missing files won't break) -->
+<script src="data/items.js" onerror="console.warn('Missing: data/items.js')"></script>
+<script src="data/enemies.js" onerror="console.warn('Missing: data/enemies.js')"></script>
+<script src="data/story-core.js" onerror="console.warn('Missing: data/story-core.js')"></script>
+<script src="data/story-forest.js" onerror="console.warn('Missing: data/story-forest.js')"></script>
+<script src="data/story-swamp.js" onerror="console.warn('Missing: data/story-swamp.js')"></script>
+<script src="data/story-mountains.js" onerror="console.warn('Missing: data/story-mountains.js')"></script>
+<script src="data/story-desert.js" onerror="console.warn('Missing: data/story-desert.js')"></script>
+<script src="data/story-coast.js" onerror="console.warn('Missing: data/story-coast.js')"></script>
+<script src="data/story-capital.js" onerror="console.warn('Missing: data/story-capital.js')"></script>
+
+<!-- Demo data (always loaded, but only activates with ?demo=1) -->
+<script src="js/demo-data.js"></script>
+
+<!-- Art files -->
+<script src="js/art-core.js"></script>
+<script src="js/art-scenes-1.js"></script>
+<script src="js/art-scenes-2.js"></script>
+<script src="js/art-scenes-3.js"></script>
+<script src="js/art-sprites-1.js"></script>
+<script src="js/art-sprites-2.js"></script>
+<script src="js/art-icons.js"></script>
+
+<!-- Engine files -->
+<script src="js/engine-state.js"></script>
+<script src="js/engine-combat.js"></script>
+<script src="js/engine-ui.js"></script>
+</body>
+</html>
