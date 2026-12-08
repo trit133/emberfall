@@ -34,10 +34,10 @@ Emberfall is a world that has forgotten warmth. The Ember — a sacred flame —
 **Consumables**: healing_potion (heal 10), antidote_herb (heal 4), travelers_bread (heal 3), smoke_bomb (damage 6), thieves_key, ancient_map, torch, lantern, griffon_feather, goblin_skull, gold_coin, rune_scroll (damage 8), village_map, woodcutters_flute
 
 ### Enemies (Part 1)
-**Early**: goblin (hp 8), wolf (hp 10), slime (hp 7), bat (hp 6), spider (hp 12)  
-**Mid**: bandit (hp 14), skeleton (hp 13), scorpion (hp 13), troll (hp 22), wraith (hp 16), serpent (hp 18), cultist (hp 15), mummy (hp 20), witch (hp 18)  
-**Boss-adjacent**: golem (hp 26), knight (hp 24)  
-**Bosses**: rootwarden (hp 30), bogmaw (hp 34), frost_reaver (hp 38)
+**Early**: goblin (hp 8, atk 4, def 1), wolf (hp 9, atk 4, def 1, double), slime (hp 7, atk 3, def 0), bat (hp 6, atk 4, def 0), spider (hp 11, atk 4, def 1, poison)  
+**Mid**: bandit (hp 14, atk 6, def 2), skeleton (hp 11, atk 4, def 1), scorpion (hp 13, atk 6, def 2, poison), troll (hp 18, atk 5, def 2, regen), wraith (hp 12, atk 5, def 2, drain), serpent (hp 18, atk 6, def 2, poison), cultist (hp 15, atk 6, def 2), mummy (hp 20, atk 7, def 3), witch (hp 18, atk 7, def 2)  
+**Boss-adjacent**: golem (hp 26, atk 7, def 3), knight (hp 26, atk 7, def 3)  
+**Bosses**: rootwarden (hp 22, atk 6, def 2, regen), bogmaw (hp 22, atk 6, def 2, regen), frost_reaver (hp 34, atk 5, def 2, drain)
 
 ### Flags (Part 1)
 - `feather_kept` — took the charred feather from the village square
@@ -178,20 +178,21 @@ Emberfall is a world that has forgotten warmth. The Ember — a sacred flame —
 ## 4. New enemies (Part 2)
 
 ### Desert enemies
-- `scorpion` — a giant desert scorpion (hp: 12, atk: 4, def: 2)
-- `sandwyrm` — a sandwyrm that sings (hp: 18, atk: 5, def: 3, boss: true)
-- `pharaoh` — the last priest, the dead king (hp: 25, atk: 6, def: 4, boss: true)
+- `scorpion` — a giant desert scorpion (hp: 13, atk: 6, def: 2, poison)
+- `sandwyrm` — a sandwyrm that sings (hp: 42, atk: 5, def: 3, double, boss)
+- `pharaoh` — the last priest, the dead king (hp: 46, atk: 4, def: 3, drain, boss)
 
 ### Coast enemies
 - `crab` — a giant crab (hp: 10, atk: 3, def: 3)
 - `reefshark` — a reef shark (hp: 14, atk: 5, def: 2)
-- `drowned_sailor` — a drowned sailor (hp: 16, atk: 4, def: 3)
-- `kraken` — the kraken, the sea's child (hp: 30, atk: 7, def: 5, boss: true)
+- `drowned_sailor` — a drowned sailor (hp: 16, atk: 5, def: 2, drain)
+- `kraken` — the kraken, the sea's child (hp: 26, atk: 7, def: 3, boss)
 
 ### Capital enemies
-- `knight` — the king's guard (hp: 20, atk: 5, def: 4)
-- `cultist` — the court's siphon (hp: 18, atk: 6, def: 3)
-- `lich` — King Aldric the Hoarder, the leak (hp: 35, atk: 8, def: 6, boss: true)
+- `knight` — the king's guard (hp: 26, atk: 7, def: 3)
+- `cultist` — the court's siphon (hp: 15, atk: 6, def: 2)
+- `lich` — King Aldric the Hoarder, the leak (hp: 42, atk: 9, def: 3, boss)
+- `dragon` — the Ember Dragon (hp: 42, atk: 8, def: 4, boss)
 
 ---
 
@@ -255,9 +256,50 @@ Part 1 items that pay off in Part 2:
 Part 2 maintains Part 1's warm, wry, slightly absurd fantasy tone. The desert is ancient and tired. The coast is cold and patient. The capital is intact and wrong. Humour is a relief valve, never a substitute for danger.
 
 ### Balance
-- Desert boss (pharaoh): hp 25, atk 6, def 4 — beatable with gear and consumables.
-- Coast boss (kraken): hp 30, atk 7, def 5 — beatable with gear and consumables.
-- Capital boss (lich): hp 35, atk 8, def 6 — tough but beatable with gear and consumables.
+- Desert boss (pharaoh): hp 46, atk 4, def 3 — beatable with gear and consumables.
+- Coast boss (kraken): hp 26, atk 7, def 3 — beatable with gear and consumables.
+- Capital boss (lich): hp 42, atk 9, def 3 — tough but beatable with gear and consumables.
+- Final boss (dragon): hp 42, atk 8, def 4 — climactic but fair.
+
+### Balance pass
+All enemies were rebalanced against three gear tiers with `node tools/balance.js` (it simulates the engine combat rules). Gear tiers: early = no gear; mid = rusty_sword + oak_shield + hide_armor; late = hunters_axe + scale_mail + mountain_mail + ember_amulet; 1–2 healing potions.
+
+Targets (all met):
+- Early enemies: ≥ 80% win at early.
+- Common mid enemies: ≥ 80% win at mid.
+- Regional/elite bosses: 55–85% at mid (currently 67–73%), 100% at late.
+- Final bosses: lich 60%, dragon 71% at late; 0% at mid, so the finale needs real gear.
+- Drainers (wraith, drowned_sailor, frost_reaver, pharaoh) have low atk and high hp, so their healing cannot outpace the player.
+
+Final enemy stats (source of truth: data/enemies.js):
+
+| enemy | hp | atk | def | special |
+|---|---|---|---|---|
+| `slime` | 7 | 3 | 0 |  |
+| `bat` | 6 | 4 | 0 |  |
+| `goblin` | 8 | 4 | 1 |  |
+| `wolf` | 9 | 4 | 1 | double |
+| `spider` | 11 | 4 | 1 | poison |
+| `skeleton` | 11 | 4 | 1 |  |
+| `wraith` | 12 | 5 | 2 | drain |
+| `scorpion` | 13 | 6 | 2 | poison |
+| `drowned_sailor` | 16 | 5 | 2 | drain |
+| `bandit` | 14 | 6 | 2 |  |
+| `troll` | 18 | 5 | 2 | regen |
+| `cultist` | 15 | 6 | 2 |  |
+| `serpent` | 18 | 6 | 2 | poison |
+| `witch` | 18 | 7 | 2 |  |
+| `rootwarden` | 22 | 6 | 2 | regen |
+| `bogmaw` | 22 | 6 | 2 | regen |
+| `mummy` | 20 | 7 | 3 |  |
+| `frost_reaver` | 34 | 5 | 2 | drain |
+| `golem` | 26 | 7 | 3 |  |
+| `knight` | 26 | 7 | 3 |  |
+| `kraken` | 26 | 7 | 3 |  |
+| `pharaoh` | 46 | 4 | 3 | drain |
+| `sandwyrm` | 42 | 5 | 3 | double |
+| `dragon` | 42 | 8 | 4 |  |
+| `lich` | 42 | 9 | 3 |  |
 
 ### Branching
 - Desert: 4 internal branches, 2 endings.
