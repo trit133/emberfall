@@ -8,7 +8,7 @@ A cold, dying world where the only warm things are fire, gold and people. Cool n
 
 ## Palette
 
-Use only the colours in `Art.RAMPS` (Endesga 32). Each ramp runs dark to light: `night, wood, skin, flesh, ember, gold, leaf, pine, water, ice, sand, stone, violet, blood, bone, rust`. `#181425` (ink) is the outline and darkest shadow colour. No other hex colours in new art.
+Use only the colours in `Art.RAMPS` (Endesga 32). Each ramp runs dark to light: `night, wood, skin, flesh, ember, gold, leaf, pine, water, ice, sand, stone, iron, violet, blood, bone, rust`. `#181425` (ink) is the outline and darkest shadow colour. No other hex colours in new art.
 
 ## Toolkit (js/art-core.js)
 
