@@ -115,12 +115,7 @@
     function titleLoop() {
       frame++;
       var t = frame / 60;
-      Art.drawScene(ctx, 'night', t);
-      // Title text on canvas
-      ctx.fillStyle = '#f4a83d';
-      ctx.font = '10px monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText('EMBERFALL', 160, 100);
+      Art.drawScene(ctx, 'village', t);
       requestAnimationFrame(titleLoop);
     }
     titleLoop();
