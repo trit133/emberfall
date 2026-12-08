@@ -10,23 +10,34 @@
 <div id="app">
   <!-- Title Screen -->
   <div id="screen-title" class="screen active">
+    <div class="title-bg" aria-hidden="true">
+      <canvas id="title-canvas" width="320" height="180"></canvas>
+    </div>
     <div class="title-content">
-      <h1 class="game-title">Emberfall</h1>
-      <div class="title-art">
-        <canvas id="title-canvas" width="320" height="180"></canvas>
+      <div class="title-logo-wrap">
+        <h1 class="game-title" data-text="EMBERFALL">EMBERFALL</h1>
+        <p class="title-subtitle">A tale of the last warm thing</p>
       </div>
       <nav class="title-menu">
         <button id="btn-continue" class="menu-btn" disabled>Continue</button>
         <button id="btn-new" class="menu-btn">New Game</button>
         <button id="btn-journal" class="menu-btn">Journal</button>
       </nav>
+      <p id="title-endings" class="title-footer"></p>
     </div>
   </div>
 
   <!-- Journal Screen -->
   <div id="screen-journal" class="screen">
+    <div class="journal-bg" aria-hidden="true"></div>
     <div class="journal-content">
-      <h2>Journal</h2>
+      <div class="journal-head">
+        <h2 class="screen-heading">Journal</h2>
+        <div class="progress-row">
+          <span id="journal-progress-text" class="progress-text">0 / 0 endings</span>
+          <div class="progress-bar"><div id="journal-progress-fill" class="progress-fill"></div></div>
+        </div>
+      </div>
       <div id="endings-list" class="endings-list"></div>
       <button id="btn-journal-back" class="menu-btn">Back</button>
     </div>
@@ -34,56 +45,72 @@
 
   <!-- Game Screen -->
   <div id="screen-game" class="screen">
-    <div id="hud">
-      <div class="hud-left">
-        <div class="hp-bar-container">
-          <div class="hp-bar-fill" id="hp-fill"></div>
-          <span class="hp-text" id="hp-text">20/20</span>
+    <div id="game-column">
+      <div id="hud">
+        <div class="hud-portrait">
+          <canvas id="hud-portrait-canvas" width="32" height="32"></canvas>
         </div>
-        <div class="stats">
-          <span class="stat">⚔<span id="stat-atk">3</span></span>
-          <span class="stat">🛡<span id="stat-def">1</span></span>
-          <span class="stat">💰<span id="stat-gold">0</span></span>
+        <div class="hud-left">
+          <div class="hp-row">
+            <div class="hearts" id="hearts"></div>
+            <span class="hp-text" id="hp-text">20/20</span>
+          </div>
+          <div class="stats">
+            <span class="stat"><canvas class="stat-icon" data-icon="stat_atk" width="16" height="16"></canvas><span id="stat-atk">3</span></span>
+            <span class="stat"><canvas class="stat-icon" data-icon="stat_def" width="16" height="16"></canvas><span id="stat-def">1</span></span>
+            <span class="stat"><canvas class="stat-icon" data-icon="coin" width="16" height="16"></canvas><span id="stat-gold">0</span></span>
+          </div>
+        </div>
+        <div class="hud-right">
+          <button id="btn-bag" class="bag-btn" title="Inventory" aria-label="Inventory">
+            <canvas class="bag-icon" data-icon="bag" width="16" height="16"></canvas>
+          </button>
         </div>
       </div>
-      <div class="hud-right">
-        <button id="btn-bag" class="bag-btn" title="Inventory">🎒</button>
+
+      <div id="scene-frame">
+        <div id="scene-container">
+          <canvas id="scene-canvas" width="320" height="180"></canvas>
+          <canvas id="enemy-canvas" width="32" height="32"></canvas>
+        </div>
       </div>
-    </div>
 
-    <div id="scene-container">
-      <canvas id="scene-canvas" width="320" height="180"></canvas>
-      <canvas id="enemy-canvas" width="32" height="32"></canvas>
-    </div>
-
-    <div id="story-panel">
-      <div id="story-text"></div>
-      <div id="choices"></div>
+      <div id="story-panel">
+        <div id="story-text"></div>
+        <div id="choices"></div>
+      </div>
     </div>
 
     <div id="combat-panel" class="hidden">
       <div id="combat-ui">
         <div id="combat-scene">
           <canvas id="combat-scene-canvas" width="320" height="180"></canvas>
-          <canvas id="combat-player-sprite" width="32" height="32"></canvas>
-          <canvas id="combat-enemy-sprite" width="32" height="32"></canvas>
+          <div id="combat-banner" class="hidden"><span id="combat-banner-text"></span></div>
         </div>
         <div class="combat-stats">
-          <div class="combat-hp">
-            <span class="label">You</span>
-            <div class="combat-hp-bar"><div class="combat-hp-fill" id="combat-player-hp"></div></div>
+          <div class="combat-plate" id="combat-plate-player">
+            <div class="plate-name">You</div>
+            <div class="plate-hp"><div class="plate-hp-track"><div class="plate-hp-fill" id="combat-player-hp"></div></div><span class="plate-hp-num" id="combat-player-hp-num">20/20</span></div>
+            <canvas class="plate-poison hidden" id="combat-player-poison" width="16" height="16" title="Poisoned"></canvas>
           </div>
-          <div class="combat-hp">
-            <span class="label" id="combat-enemy-name">Enemy</span>
-            <div class="combat-hp-bar"><div class="combat-hp-fill enemy" id="combat-enemy-hp"></div></div>
+          <div class="combat-plate" id="combat-plate-enemy">
+            <div class="plate-name" id="combat-enemy-name">Enemy</div>
+            <div class="plate-hp"><div class="plate-hp-track"><div class="plate-hp-fill" id="combat-enemy-hp"></div></div><span class="plate-hp-num" id="combat-enemy-hp-num">0/0</span></div>
+            <canvas class="plate-poison hidden" id="combat-enemy-poison" width="16" height="16" title="Poisoned"></canvas>
           </div>
         </div>
         <div id="combat-log"></div>
         <div id="combat-actions">
-          <button class="combat-btn" data-action="attack">Attack</button>
-          <button class="combat-btn" data-action="defend">Defend</button>
-          <button class="combat-btn" data-action="item">Item</button>
-          <button class="combat-btn" data-action="flee">Flee</button>
+          <button class="combat-btn" data-action="attack" aria-label="Attack (key 1)"><span class="cb-key">1</span><canvas class="cb-icon" width="16" height="16"></canvas><span class="cb-label">Attack</span></button>
+          <button class="combat-btn" data-action="defend" aria-label="Defend (key 2)"><span class="cb-key">2</span><canvas class="cb-icon" width="16" height="16"></canvas><span class="cb-label">Defend</span></button>
+          <button class="combat-btn" data-action="item" aria-label="Item (key 3)"><span class="cb-key">3</span><canvas class="cb-icon" width="16" height="16"></canvas><span class="cb-label">Item</span></button>
+          <button class="combat-btn" data-action="flee" aria-label="Flee (key 4)"><span class="cb-key">4</span><canvas class="cb-icon" width="16" height="16"></canvas><span class="cb-label">Flee</span></button>
+        </div>
+      </div>
+      <div id="combat-item-picker" class="hidden" role="dialog" aria-label="Use an item">
+        <div class="picker-panel">
+          <div class="picker-head"><span>Use Item</span><button id="combat-picker-close" class="picker-close" aria-label="Close">&times;</button></div>
+          <div id="combat-picker-list"></div>
         </div>
       </div>
     </div>
@@ -91,29 +118,68 @@
 
   <!-- Ending Screen -->
   <div id="screen-ending" class="screen">
+    <div class="ending-bg" aria-hidden="true"></div>
     <div class="ending-content">
-      <div id="ending-banner" class="ending-banner"></div>
+      <div id="ending-scene-frame" class="ornate-frame">
+        <canvas id="ending-scene-canvas" width="320" height="180"></canvas>
+      </div>
+      <div id="ending-ribbon" class="pixel-ribbon">
+        <canvas id="ending-ribbon-icon" width="16" height="16"></canvas>
+        <span id="ending-kind-label">Ending</span>
+      </div>
       <h2 id="ending-title"></h2>
-      <p id="ending-count"></p>
-      <button id="btn-restart" class="menu-btn">Play Again</button>
+      <div id="ending-text" class="ending-text"></div>
+      <div class="progress-row ending-progress">
+        <span id="ending-count" class="progress-text"></span>
+        <div class="progress-bar"><div id="ending-progress-fill" class="progress-fill"></div></div>
+      </div>
+      <div class="ending-actions">
+        <button id="btn-restart" class="menu-btn">Play Again</button>
+        <button id="btn-ending-journal" class="menu-btn">Journal</button>
+      </div>
     </div>
   </div>
 
   <!-- Game Over Screen -->
   <div id="screen-gameover" class="screen">
+    <div class="gameover-bg" aria-hidden="true">
+      <canvas id="gameover-canvas" width="320" height="180"></canvas>
+    </div>
     <div class="gameover-content">
-      <h2>You Have Fallen</h2>
-      <p>The ember fades...</p>
-      <button id="btn-gameover-restart" class="menu-btn">Try Again</button>
+      <canvas id="gameover-skull" width="16" height="16"></canvas>
+      <h2 class="gameover-title">YOU HAVE FALLEN</h2>
+      <div class="dying-ember" aria-hidden="true"><span class="dying-ember-core"></span></div>
+      <p class="gameover-sub">The ember fades...</p>
+      <div class="gameover-actions">
+        <button id="btn-gameover-restart" class="menu-btn">Try Again</button>
+        <button id="btn-gameover-title" class="menu-btn">Title</button>
+      </div>
     </div>
   </div>
 
   <!-- Inventory Modal -->
   <div id="modal-inventory" class="modal hidden">
-    <div class="modal-content">
-      <h3>Inventory</h3>
-      <div id="inventory-grid" class="inventory-grid"></div>
-      <button id="btn-close-inventory" class="menu-btn">Close</button>
+    <div class="modal-content inv-window">
+      <div class="inv-head">
+        <h3>Inventory</h3>
+        <button id="btn-close-inventory" class="inv-close" aria-label="Close inventory">
+          <canvas id="inv-close-icon" width="16" height="16"></canvas>
+        </button>
+      </div>
+      <div class="inv-body">
+        <div id="inventory-grid" class="inventory-grid"></div>
+        <div id="inv-detail" class="inv-detail">
+          <div id="inv-detail-empty" class="inv-detail-empty">Select an item</div>
+          <div id="inv-detail-card" class="inv-detail-card hidden">
+            <div class="inv-detail-icon"><canvas id="inv-detail-icon" width="16" height="16"></canvas></div>
+            <div class="inv-detail-name" id="inv-detail-name"></div>
+            <div class="inv-detail-type" id="inv-detail-type"></div>
+            <div class="inv-detail-desc" id="inv-detail-desc"></div>
+            <div class="inv-detail-chips" id="inv-detail-chips"></div>
+            <button id="btn-inv-use" class="menu-btn inv-use hidden">Use</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -144,6 +210,7 @@
 <script src="js/art-sprites-2.js"></script>
 <script src="js/art-icons.js"></script>
 <script src="js/art-showcase.js"></script>
+<script src="js/ui-art.js"></script>
 
 <!-- Engine files -->
 <script src="js/engine-state.js"></script>

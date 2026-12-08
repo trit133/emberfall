@@ -69,14 +69,24 @@
     var c = G.combat;
     var stats = G.getStats();
     var dmg = calcDamage(stats.atk + c.playerAtkBonus, c.enemy.def);
+    var crit = dmg >= stats.atk + c.playerAtkBonus - c.enemy.def + 2;
     c.playerAtkBonus = 0; // reset bonus after use
     c.enemyHp -= dmg;
     G.combatLog('You hit for ' + dmg + ' damage!', 'player-action');
 
-    // Flash enemy
+    // Flash enemy and show damage
+    if (window.CombatFx) {
+      CombatFx.shake(8);
+      CombatFx.flashEnemy();
+      CombatFx.shakeEnemy();
+      var color = crit ? '#feae34' : '#f77622';
+      var text = crit ? 'CRIT!' : ('-' + dmg);
+      CombatFx.float(240, 90, text, color);
+    }
     G.flashEnemy();
 
     if (c.enemyHp <= 0) {
+      if (window.CombatFx) CombatFx.killEnemy();
       G.combatWin();
       return;
     }
@@ -167,6 +177,14 @@
       G.modifyHp(-dmg);
       G.combatLog(c.enemy.name + ' hits you for ' + dmg + '!', 'enemy-action');
 
+      // Show damage to player
+      if (window.CombatFx) {
+        CombatFx.shake(6);
+        CombatFx.flashPlayer();
+        CombatFx.shakePlayer();
+        CombatFx.float(80, 90, '-' + dmg, '#a22633');
+      }
+
       // Drain special
       if (c.enemy.special === 'drain') {
         c.enemyHp = Math.min(c.enemy.hp, c.enemyHp + dmg);
@@ -252,12 +270,14 @@
 
   G.flashEnemy = function() {
     // Flash the combat enemy sprite if in combat, otherwise the main enemy canvas
-    var canvas = G.state.inCombat ? 
-      document.getElementById('combat-enemy-sprite') : 
-      document.getElementById('enemy-canvas');
-    if (canvas) {
-      canvas.style.filter = 'brightness(3)';
-      setTimeout(function(){ canvas.style.filter = ''; }, 150);
+    if (G.state.inCombat) {
+      if (window.CombatFx) CombatFx.flashEnemy();
+    } else {
+      var canvas = document.getElementById('enemy-canvas');
+      if (canvas) {
+        canvas.style.filter = 'brightness(3)';
+        setTimeout(function(){ canvas.style.filter = ''; }, 150);
+      }
     }
   };
 
@@ -269,29 +289,16 @@
     var nameEl = document.getElementById('combat-enemy-name');
     if (nameEl && G.combat) nameEl.textContent = G.combat.enemy.name;
     
-    // Draw scene and sprites in combat canvases
-    var sceneCanvas = document.getElementById('combat-scene-canvas');
-    var playerCanvas = document.getElementById('combat-player-sprite');
-    var enemyCanvas = document.getElementById('combat-enemy-sprite');
-    
-    if (sceneCanvas) {
-      var ctx = sceneCanvas.getContext('2d');
-      // Use the current scene from the node
+    // Start combat animation
+    if (window.CombatFx) {
+      CombatFx.init();
+      CombatFx.reset();
+      CombatFx.setEnemy(G.combat.enemy.sprite || G.combat.enemyId);
       var node = window.STORY && window.STORY.nodes && window.STORY.nodes[G.state.nodeId];
       var sceneId = (node && node.scene) || 'crossroads';
-      Art.drawScene(ctx, sceneId, 0);
-    }
-    
-    if (playerCanvas) {
-      var pctx = playerCanvas.getContext('2d');
-      pctx.clearRect(0, 0, 32, 32);
-      Art.drawSprite(pctx, 'hero', 0, 0, 1, { t: 0 });
-    }
-    
-    if (enemyCanvas && G.combat) {
-      var ectx = enemyCanvas.getContext('2d');
-      ectx.clearRect(0, 0, 32, 32);
-      Art.drawSprite(ectx, G.combat.enemy.sprite || G.combat.enemyId, 0, 0, 1, { t: 0 });
+      CombatFx.setScene(sceneId);
+      var banner = 'A ' + G.combat.enemy.name + ' blocks the way';
+      CombatFx.showBanner(banner);
     }
     
     G.updateCombatUI();
@@ -302,12 +309,44 @@
   G.updateCombatUI = function() {
     if (!G.combat) return;
     var stats = G.getStats();
-    // Player HP bar
+    
+    // Player HP bar with color coding
     var pFill = document.getElementById('combat-player-hp');
-    if (pFill) pFill.style.width = Math.max(0, (G.state.hp / stats.maxHp) * 100) + '%';
-    // Enemy HP bar
+    var pNum = document.getElementById('combat-player-hp-num');
+    if (pFill) {
+      var pct = Math.max(0, (G.state.hp / stats.maxHp) * 100);
+      pFill.style.width = pct + '%';
+      if (pct < 30) pFill.style.background = 'var(--accent-red)';
+      else if (pct < 60) pFill.style.background = 'var(--accent-gold)';
+      else pFill.style.background = 'var(--accent-green)';
+    }
+    if (pNum) pNum.textContent = G.state.hp + '/' + stats.maxHp;
+    
+    // Enemy HP bar with color coding
     var eFill = document.getElementById('combat-enemy-hp');
-    if (eFill) eFill.style.width = Math.max(0, (G.combat.enemyHp / G.combat.enemy.hp) * 100) + '%';
+    var eNum = document.getElementById('combat-enemy-hp-num');
+    if (eFill) {
+      var ePct = Math.max(0, (G.combat.enemyHp / G.combat.enemy.hp) * 100);
+      eFill.style.width = ePct + '%';
+      if (ePct < 30) eFill.style.background = 'var(--accent-red)';
+      else if (ePct < 60) eFill.style.background = 'var(--accent-gold)';
+      else eFill.style.background = 'var(--accent-green)';
+    }
+    if (eNum) eNum.textContent = G.combat.enemyHp + '/' + G.combat.enemy.hp;
+    
+    // Poison icons
+    var playerPoison = document.getElementById('combat-player-poison');
+    if (playerPoison) {
+      if (G.combat.poisonTurns && G.combat.poisonTurns > 0) {
+        playerPoison.classList.remove('hidden');
+        var pctx = playerPoison.getContext('2d');
+        pctx.clearRect(0, 0, 16, 16);
+        Art.drawIcon(pctx, 'herb', 0, 0, 1);
+      } else {
+        playerPoison.classList.add('hidden');
+      }
+    }
+    
     G.updateHUD();
   };
 
