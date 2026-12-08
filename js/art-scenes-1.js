@@ -277,16 +277,25 @@
     // Layer 1: Very dark sky barely visible through canopy
     A.gradient(ctx, 0, 0, 320, 80, ['#181425', '#262b44']);
     
-    // Layer 2: Distant ghostly tree silhouettes
-    for (var i = 0; i < 25; i++) {
-      var tx = (i * 13) % 320, th = 35 + (i * 17 % 20);
+    // Layer 2: Background trunk silhouettes for depth (darkest, thinnest)
+    for (var i = 0; i < 35; i++) {
+      var tx = (i * 11) % 320, th = 40 + (i * 19 % 25);
+      A.rect(ctx, tx, 80 - th, 2, th, '#181425');
+      if (i % 3 === 0) {
+        A.line(ctx, tx, 80 - th + 12, tx - 6, 80 - th + 8, '#181425');
+        A.line(ctx, tx + 2, 80 - th + 18, tx + 8, 80 - th + 15, '#181425');
+      }
+    }
+    
+    // Layer 3: Distant ghostly tree silhouettes (mid-dark)
+    for (var i = 0; i < 20; i++) {
+      var tx = (i * 17) % 320, th = 45 + (i * 13 % 20);
       A.rect(ctx, tx, 80 - th, 3, th, '#262b44');
-      // Sparse branches
       A.line(ctx, tx, 80 - th + 10, tx - 8, 80 - th + 5, '#262b44');
       A.line(ctx, tx + 3, 80 - th + 15, tx + 10, 80 - th + 12, '#262b44');
     }
     
-    // Layer 3: Mid-ground twisted trunks
+    // Layer 4: Mid-ground twisted trunks with moss
     var trunks = [
       {x: 40, twist: -8}, {x: 95, twist: 5}, {x: 150, twist: -3},
       {x: 210, twist: 7}, {x: 275, twist: -6}
@@ -300,11 +309,19 @@
         A.rect(ctx, trunk.x + offset, baseY - y, 8, 1, '#3e2731');
         A.rect(ctx, trunk.x + offset + 1, baseY - y, 6, 1, '#733e39');
         A.rect(ctx, trunk.x + offset + 2, baseY - y, 4, 1, '#3e2731');
+        // Moss on trunks
+        if (y % 12 === 0 && y > 20 && y < 60) {
+          A.rect(ctx, trunk.x + offset, baseY - y, 3, 4, '#265c42');
+          A.px(ctx, trunk.x + offset + 2, baseY - y + 2, '#3e8948');
+        }
       }
-      // Thick roots at base
-      A.line(ctx, trunk.x, baseY, trunk.x - 12, baseY + 8, '#3e2731');
-      A.line(ctx, trunk.x + 8, baseY, trunk.x + 18, baseY + 8, '#3e2731');
-      A.line(ctx, trunk.x + 4, baseY, trunk.x + 4, baseY + 10, '#3e2731');
+      // Thick gnarled roots at base
+      A.line(ctx, trunk.x - 2, baseY, trunk.x - 15, baseY + 10, '#3e2731');
+      A.line(ctx, trunk.x - 15, baseY + 10, trunk.x - 18, baseY + 12, '#3e2731');
+      A.line(ctx, trunk.x + 8, baseY, trunk.x + 20, baseY + 10, '#3e2731');
+      A.line(ctx, trunk.x + 20, baseY + 10, trunk.x + 22, baseY + 13, '#3e2731');
+      A.line(ctx, trunk.x + 4, baseY, trunk.x + 4, baseY + 12, '#3e2731');
+      A.line(ctx, trunk.x + 4, baseY + 12, trunk.x + 6, baseY + 15, '#3e2731');
       
       // Frost veins - glowing blue cracks
       var pulse = Math.sin(t * 1.8 + i * 0.8) * 0.3 + 0.4;
@@ -323,25 +340,26 @@
       A.line(ctx, trunk.x + 4, baseY - trunkH + 35, trunk.x - 15, baseY - trunkH + 30, '#3e2731');
     });
     
-    // Layer 4: Dense undergrowth and roots
+    // Layer 5: Ground layer with gnarled roots
     A.gradient(ctx, 0, 135, 320, 45, ['#262b44', '#193c3e', '#181425']);
-    // Exposed roots
-    for (var r = 0; r < 12; r++) {
-      var rx = (r * 29) % 320, ry = 145 + (r * 17) % 20;
-      A.line(ctx, rx, ry, rx + 15, ry + 5, '#3e2731');
-      A.line(ctx, rx + 3, ry + 2, rx + 10, ry + 8, '#3e2731');
+    // Exposed gnarled roots
+    for (var r = 0; r < 15; r++) {
+      var rx = (r * 23) % 320, ry = 142 + (r * 19) % 22;
+      A.line(ctx, rx, ry, rx + 18, ry + 6, '#3e2731');
+      A.line(ctx, rx + 4, ry + 2, rx + 12, ry + 9, '#3e2731');
+      A.line(ctx, rx + 8, ry + 4, rx + 16, ry + 3, '#3e2731');
     }
     
-    // Layer 5: Mist/fog bands
-    for (var m = 0; m < 3; m++) {
-      var mistY = 100 + m * 25;
-      var drift = Math.sin(t * 0.4 + m * 1.2) * 8;
-      ctx.globalAlpha = 0.15;
-      A.dither(ctx, 0, mistY, 320, 12, '#3a4466', '#5a6988', 0.3);
+    // Layer 6: Fog bands (dithered, drifting)
+    for (var m = 0; m < 4; m++) {
+      var mistY = 90 + m * 22;
+      var drift = Math.sin(t * 0.4 + m * 1.2) * 10;
+      ctx.globalAlpha = 0.18;
+      A.dither(ctx, drift, mistY, 320, 14, '#3a4466', '#5a6988', 0.35);
       ctx.globalAlpha = 1;
     }
     
-    // Layer 6: Ghostly lights - will-o-wisps
+    // Layer 7: Ghostly lights - will-o-wisps
     for (var w = 0; w < 5; w++) {
       var wispX = 60 + w * 55 + Math.sin(t * 0.6 + w * 1.5) * 12;
       var wispY = 95 + Math.cos(t * 0.8 + w * 1.3) * 8;
@@ -474,34 +492,64 @@
     A.rock(ctx, 240, 158, 15, 10, R.stone);
     A.rock(ctx, 160, 160, 12, 8, R.stone);
     
-    // Layer 6: Glowing crystals - ice and violet
+    // Layer 6: Dark tunnel with depth (concentric rings)
+    A.disc(ctx, 160, 120, 35, 45, '#181425');
+    A.disc(ctx, 160, 120, 30, 40, '#262b44');
+    A.disc(ctx, 160, 120, 25, 35, '#181425');
+    A.disc(ctx, 160, 120, 20, 28, '#262b44');
+    A.disc(ctx, 160, 120, 15, 22, '#181425');
+    
+    // Layer 7: Bigger, multi-faceted crystal clusters with glow
     var crystals = [
-      {x: 100, y: 140, color: '#2ce8f5', glow: '#0099db'},
-      {x: 180, y: 145, color: '#f6757a', glow: '#b55088'},
-      {x: 220, y: 138, color: '#2ce8f5', glow: '#0099db'},
-      {x: 140, y: 150, color: '#f6757a', glow: '#b55088'}
+      {x: 100, y: 140, color: '#2ce8f5', glow: '#0099db', size: 1.5},
+      {x: 180, y: 145, color: '#f6757a', glow: '#b55088', size: 1.3},
+      {x: 220, y: 138, color: '#2ce8f5', glow: '#0099db', size: 1.4},
+      {x: 140, y: 150, color: '#f6757a', glow: '#b55088', size: 1.2}
     ];
     
     crystals.forEach(function(crystal, i){
-      var pulse = Math.sin(t * 2 + i * 1.3) * 0.25 + 0.6;
-      // Crystal shape
-      A.tri(ctx, crystal.x, crystal.y, crystal.x + 3, crystal.y - 12, crystal.x + 6, crystal.y, crystal.glow);
-      A.tri(ctx, crystal.x + 1, crystal.y, crystal.x + 3, crystal.y - 10, crystal.x + 5, crystal.y, crystal.color);
-      // Glow
-      A.glow(ctx, crystal.x + 3, crystal.y - 6, 18, crystal.glow, pulse * 0.8);
+      var pulse = Math.sin(t * 2 + i * 1.3) * 0.3 + 0.7;
+      var s = crystal.size;
+      // Multi-faceted crystal cluster (3 crystals per cluster)
+      for (var c = 0; c < 3; c++) {
+        var cx = crystal.x + (c - 1) * 4;
+        var cy = crystal.y;
+        var h = 12 + c * 3;
+        // Outer crystal body
+        A.tri(ctx, cx, cy, cx + 3 * s, cy - h * s, cx + 6 * s, cy, crystal.glow);
+        // Inner crystal highlight
+        A.tri(ctx, cx + 1, cy, cx + 3 * s, cy - h * s + 3, cx + 5 * s, cy, crystal.color);
+        // Facet highlight
+        A.line(ctx, cx + 2, cy, cx + 3 * s, cy - h * s + 2, '#ffffff');
+      }
+      // Stronger glow
+      A.glow(ctx, crystal.x + 6, crystal.y - 8, 25, crystal.glow, pulse * 0.9);
     });
     
-    // Dark tunnel in the back
-    A.disc(ctx, 160, 120, 25, 35, '#181425');
-    A.disc(ctx, 160, 120, 22, 32, '#262b44');
+    // Layer 8: Reflective puddle on cave floor
+    var puddleX = 200, puddleY = 155;
+    A.disc(ctx, puddleX, puddleY, 20, 8, '#124e89');
+    A.disc(ctx, puddleX, puddleY - 1, 18, 7, '#0099db');
+    // Reflection shimmer
+    for (var px = -15; px < 15; px += 3) {
+      var shimmer = Math.sin(t * 2.5 + px * 0.2) * 0.3 + 0.5;
+      ctx.globalAlpha = shimmer * 0.4;
+      A.rect(ctx, puddleX + px, puddleY - 2, 2, 1, '#2ce8f5');
+      ctx.globalAlpha = 1;
+    }
     
-    // Dripping water
+    // Layer 9: Dripping water animation
     for (var d = 0; d < 6; d++) {
       var dripX = 60 + d * 45;
       var dripY = 40 + (t * 25 + d * 15) % 80;
       if (dripY < 130) {
         A.px(ctx, dripX, dripY, '#0099db');
         A.px(ctx, dripX, dripY + 1, '#2ce8f5');
+      }
+      // Splash at bottom
+      if (dripY > 125 && dripY < 135) {
+        A.px(ctx, dripX - 2, 135, '#0099db');
+        A.px(ctx, dripX + 2, 135, '#0099db');
       }
     }
     

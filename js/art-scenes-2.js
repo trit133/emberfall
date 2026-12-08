@@ -145,20 +145,25 @@
     // Layer 3: mid-ground sand
     A.gradient(ctx, 0, 105, 320, 75, ['#b86f50', '#d77643', '#e4a672']);
 
-    // Layer 4: turquoise pool with reflections
-    var poolX = 160, poolY = 130, poolW = 120, poolH = 35;
-    A.gradient(ctx, poolX - poolW/2, poolY, poolW, poolH, ['#0099db', '#124e89', '#262b44']);
-    // water shimmer
-    for (var wx = 0; wx < poolW; wx += 3) {
-      var shimmer = Math.sin(t * 2 + wx * 0.1) * 0.4 + 0.6;
-      ctx.globalAlpha = shimmer * 0.3;
-      A.rect(ctx, poolX - poolW/2 + wx, poolY + 5, 2, 1, '#2ce8f5');
-      ctx.globalAlpha = 1;
+    // Layer 4: irregular organic pool shape (merged ellipses)
+    var poolX = 160, poolY = 130;
+    // Sand bank around pool
+    A.disc(ctx, poolX, poolY + 5, 75, 28, '#d77643');
+    A.disc(ctx, poolX - 15, poolY + 8, 65, 25, '#e4a672');
+    // Main pool - irregular shape with multiple overlapping ellipses
+    A.disc(ctx, poolX, poolY, 60, 22, '#262b44');
+    A.disc(ctx, poolX - 20, poolY + 2, 45, 18, '#124e89');
+    A.disc(ctx, poolX + 15, poolY - 2, 40, 16, '#124e89');
+    A.disc(ctx, poolX, poolY, 55, 20, '#0099db');
+    // Water shimmer animation
+    A.water(ctx, poolX - 50, poolY - 15, 100, 30, t);
+    // Pool edge highlight
+    for (var px = -50; px < 50; px += 4) {
+      var edgeY = poolY - 18 + Math.abs(px) * 0.15;
+      A.px(ctx, poolX + px, edgeY, '#2ce8f5');
     }
-    // pool edge
-    A.rect(ctx, poolX - poolW/2 - 2, poolY - 2, poolW + 4, 2, '#733e39');
 
-    // Layer 5: palm trees (left and right)
+    // Layer 5: palm trees with reflections
     function drawPalm(x, baseY, h){
       // curved trunk
       for (var ty = 0; ty < h; ty++) {
@@ -175,8 +180,25 @@
     }
     drawPalm(60, 125, 50);
     drawPalm(260, 125, 55);
+    // Palm reflections in water (faint, wavy)
+    ctx.globalAlpha = 0.3;
+    for (var ry = 0; ry < 20; ry++) {
+      var waveOffset = Math.sin(t * 2 + ry * 0.3) * 2;
+      A.rect(ctx, 55 + waveOffset, poolY + ry, 4, 1, '#265c42');
+      A.rect(ctx, 255 + waveOffset, poolY + ry, 4, 1, '#265c42');
+    }
+    ctx.globalAlpha = 1;
 
-    // Layer 6: small shrine at pool edge
+    // Layer 6: reeds at pool edge
+    for (var r = 0; r < 8; r++) {
+      var reedX = poolX - 55 + r * 15;
+      var reedY = poolY + 15;
+      var sway = Math.sin(t * 1.5 + r * 0.7) * 2;
+      A.line(ctx, reedX, reedY, reedX + sway, reedY - 12, '#265c42');
+      A.px(ctx, reedX + sway, reedY - 12, '#3e8948');
+    }
+
+    // Layer 7: small shrine at pool edge
     var shrineX = 220, shrineY = 125;
     A.dither(ctx, shrineX - 10, shrineY, 20, 15, '#5a6988', '#8b9bb4', 0.4);
     A.rect(ctx, shrineX - 8, shrineY - 2, 16, 3, '#8b9bb4');
@@ -185,14 +207,14 @@
     var pulse = Math.sin(t * 1.5) * 0.2 + 0.4;
     A.glow(ctx, shrineX, shrineY + 8, 15, '#f77622', pulse);
 
-    // Layer 7: foreground sand texture
+    // Layer 8: foreground sand texture
     for (var sy = 145; sy < 180; sy += 6) {
       for (var sx = 0; sx < 320; sx += 8) {
         if ((sx + sy) % 16 === 0) A.px(ctx, sx, sy, '#d77643');
       }
     }
 
-    // Layer 8: fireflies at dusk
+    // Layer 9: fireflies at dusk
     A.particles(ctx, 'fireflies', t, { count: 16, seed: 113, y: 90, h: 60 });
 
     A.vignette(ctx, 1);
@@ -216,17 +238,43 @@
     A.tri(ctx, templeX - 50, templeY, templeX - 20, templeY - 20, templeX + 10, templeY, '#8b9bb4');
     A.tri(ctx, templeX - 45, templeY + 2, templeX - 20, templeY - 15, templeX + 5, templeY + 2, '#c0cbdc');
 
-    // Layer 4: doorway with ember glow
+    // Layer 4: Large half-buried carved face/statue head (left side)
+    var statueX = 80, statueY = 110;
+    // Head shape
+    A.disc(ctx, statueX, statueY, 20, 25, '#b86f50');
+    A.disc(ctx, statueX, statueY - 2, 18, 23, '#d77643');
+    A.disc(ctx, statueX, statueY - 4, 16, 20, '#e4a672');
+    // Eyes (carved, dark)
+    A.disc(ctx, statueX - 7, statueY - 5, 4, 3, '#733e39');
+    A.disc(ctx, statueX + 7, statueY - 5, 4, 3, '#733e39');
+    A.rect(ctx, statueX - 8, statueY - 6, 3, 2, '#3e2731');
+    A.rect(ctx, statueX + 6, statueY - 6, 3, 2, '#3e2731');
+    // Nose
+    A.tri(ctx, statueX - 2, statueY + 2, statueX, statueY + 6, statueX + 2, statueY + 2, '#b86f50');
+    // Mouth (carved line)
+    A.rect(ctx, statueX - 6, statueY + 10, 12, 2, '#733e39');
+    // Hair/headdress details
+    for (var h = 0; h < 8; h++) {
+      var hx = statueX - 15 + h * 4;
+      A.rect(ctx, hx, statueY - 22, 2, 8, '#b86f50');
+    }
+    // Sand drifts against statue (dithered)
+    A.dither(ctx, statueX - 22, statueY + 15, 44, 15, '#d77643', '#e4a672', 0.5);
+
+    // Layer 5: doorway with stronger ember glow
     var doorX = templeX, doorY = templeY + 20;
     A.rect(ctx, doorX - 12, doorY, 24, 35, '#181425');
     A.rect(ctx, doorX - 10, doorY + 2, 20, 31, '#3e2731');
-    // ember light inside
-    var glow = Math.sin(t * 2) * 0.3 + 0.5;
-    A.glow(ctx, doorX, doorY + 18, 25, '#f77622', glow * 0.7);
+    // Stronger ember light inside
+    var glow = Math.sin(t * 2) * 0.4 + 0.6;
+    A.glow(ctx, doorX, doorY + 18, 35, '#f77622', glow * 0.9);
+    A.glow(ctx, doorX, doorY + 18, 20, '#feae34', glow * 0.7);
     A.rect(ctx, doorX - 8, doorY + 5, 16, 25, '#a22633');
     A.rect(ctx, doorX - 6, doorY + 8, 12, 20, '#e43b44');
+    // Ember particles rising from doorway
+    A.particles(ctx, 'embers', t, { count: 8, seed: 137, x: doorX - 10, y: doorY, w: 20, h: 30 });
 
-    // Layer 5: broken columns framing the view
+    // Layer 6: broken columns framing the view
     var columns = [
       {x: 60, h: 45, broken: false},
       {x: 100, h: 30, broken: true},
@@ -242,19 +290,21 @@
       }
       // column base
       A.rect(ctx, col.x - 5, 145, 10, 3, '#5a6988');
+      // Sand drifts against columns (dithered)
+      A.dither(ctx, col.x - 8, 148, 16, 8, '#d77643', '#e4a672', 0.4);
     });
 
-    // Layer 6: sand ground
+    // Layer 7: sand ground
     A.gradient(ctx, 0, 145, 320, 35, ['#d77643', '#e4a672', '#ead4aa']);
 
-    // Layer 7: rubble
+    // Layer 8: rubble
     var rubble = [[80, 150], [140, 155], [180, 152], [240, 148]];
     rubble.forEach(function(r){
       A.disc(ctx, r[0], r[1], 4, 3, '#8b9bb4');
       A.disc(ctx, r[0], r[1] - 1, 3, 2, '#c0cbdc');
     });
 
-    // Layer 8: blowing sand
+    // Layer 9: blowing sand
     A.particles(ctx, 'dust', t, { count: 25, seed: 131, color: '#ead4aa' });
 
     A.vignette(ctx, 1);
@@ -425,53 +475,110 @@
     // Layer 1: cold violet sky
     A.gradient(ctx, 0, 0, 320, 100, ['#181425', '#3e2731', '#68386c']);
 
-    // Layer 2: distant city silhouette
-    var buildings = [
-      {x: 40, w: 25, h: 50},
-      {x: 80, w: 30, h: 65},
-      {x: 130, w: 35, h: 75},
-      {x: 180, w: 28, h: 60},
-      {x: 230, w: 32, h: 55}
+    // Layer 2: FAR buildings (lighter violet, distant silhouettes)
+    var farBuildings = [
+      {x: 30, w: 20, h: 40, spire: true},
+      {x: 65, w: 25, h: 55, spire: false},
+      {x: 100, w: 22, h: 48, spire: true},
+      {x: 195, w: 24, h: 52, spire: false},
+      {x: 235, w: 28, h: 45, spire: true},
+      {x: 280, w: 20, h: 38, spire: false}
     ];
-    buildings.forEach(function(b){
+    farBuildings.forEach(function(b){
+      A.rect(ctx, b.x, 100 - b.h, b.w, b.h, '#3a4466');
+      A.rect(ctx, b.x + 2, 100 - b.h + 2, b.w - 4, b.h - 4, '#5a6988');
+      if (b.spire) {
+        A.tri(ctx, b.x + b.w/2 - 6, 100 - b.h, b.x + b.w/2, 100 - b.h - 15, b.x + b.w/2 + 6, 100 - b.h, '#3a4466');
+        A.tri(ctx, b.x + b.w/2 - 4, 100 - b.h, b.x + b.w/2, 100 - b.h - 12, b.x + b.w/2 + 4, 100 - b.h, '#5a6988');
+      }
+    });
+
+    // Layer 3: MID buildings with character (broken tops, jagged edges)
+    var midBuildings = [
+      {x: 45, w: 28, h: 60, broken: true},
+      {x: 85, w: 32, h: 68, broken: false},
+      {x: 210, w: 30, h: 62, broken: true},
+      {x: 255, w: 35, h: 72, broken: false}
+    ];
+    midBuildings.forEach(function(b){
       A.rect(ctx, b.x, 100 - b.h, b.w, b.h, '#262b44');
       A.rect(ctx, b.x + 2, 100 - b.h + 2, b.w - 4, b.h - 4, '#3a4466');
+      if (b.broken) {
+        // Jagged broken top
+        for (var bx = 0; bx < b.w; bx += 4) {
+          var jagH = 5 + Math.sin(bx * 0.5) * 8;
+          A.rect(ctx, b.x + bx, 100 - b.h - jagH, 3, jagH, '#262b44');
+        }
+      } else {
+        // Pointed spire top
+        A.tri(ctx, b.x + b.w/2 - 8, 100 - b.h, b.x + b.w/2, 100 - b.h - 18, b.x + b.w/2 + 8, 100 - b.h, '#262b44');
+        A.tri(ctx, b.x + b.w/2 - 6, 100 - b.h, b.x + b.w/2, 100 - b.h - 15, b.x + b.w/2 + 6, 100 - b.h, '#3a4466');
+      }
+      // Arched windows
+      for (var wy = 0; wy < 2; wy++) {
+        for (var wx = 0; wx < 2; wx++) {
+          var winX = b.x + 6 + wx * 12, winY = 100 - b.h + 15 + wy * 18;
+          A.rect(ctx, winX, winY, 5, 8, '#181425');
+          A.rect(ctx, winX + 1, winY + 1, 3, 6, '#68386c');
+        }
+      }
     });
 
-    // Layer 3: frozen spires (sharp triangles)
-    var spires = [[60, 30], [100, 45], [150, 55], [200, 40], [250, 35]];
-    spires.forEach(function(s){
-      A.tri(ctx, s[0] - 8, 100, s[0], 100 - s[1], s[0] + 8, 100, '#3a4466');
-      A.tri(ctx, s[0] - 6, 100, s[0], 100 - s[1] + 5, s[0] + 6, 100, '#5a6988');
-    });
-
-    // Layer 4: palace with ominous glow
-    var palaceX = 160, palaceY = 80;
-    A.rect(ctx, palaceX - 30, palaceY, 60, 40, '#3a4466');
-    A.rect(ctx, palaceX - 28, palaceY + 2, 56, 36, '#5a6988');
-    // palace windows
-    for (var wy = 0; wy < 3; wy++) {
-      for (var wx = 0; wx < 4; wx++) {
-        A.rect(ctx, palaceX - 20 + wx * 12, palaceY + 8 + wy * 10, 6, 8, '#feae34');
+    // Layer 4: Palace with huge cracked dome in center
+    var palaceX = 160, palaceY = 70;
+    // Palace base
+    A.rect(ctx, palaceX - 35, palaceY + 20, 70, 30, '#262b44');
+    A.rect(ctx, palaceX - 33, palaceY + 22, 66, 26, '#3a4466');
+    // Huge dome
+    A.disc(ctx, palaceX, palaceY + 10, 30, 25, '#3a4466');
+    A.disc(ctx, palaceX, palaceY + 12, 28, 23, '#5a6988');
+    // Cracks in dome
+    A.line(ctx, palaceX - 10, palaceY, palaceX - 5, palaceY + 15, '#181425');
+    A.line(ctx, palaceX - 5, palaceY + 15, palaceX + 8, palaceY + 25, '#181425');
+    A.line(ctx, palaceX + 15, palaceY + 5, palaceX + 10, palaceY + 20, '#181425');
+    // Palace windows (arched)
+    for (var wy = 0; wy < 2; wy++) {
+      for (var wx = 0; wx < 5; wx++) {
+        var winX = palaceX - 24 + wx * 12, winY = palaceY + 28 + wy * 12;
+        A.rect(ctx, winX, winY, 6, 8, '#181425');
+        A.rect(ctx, winX + 1, winY + 1, 4, 6, '#feae34');
+        A.glow(ctx, winX + 3, winY + 4, 8, '#f77622', 0.4);
       }
     }
-    // ominous glow
-    var pulse = Math.sin(t * 1.2) * 0.3 + 0.6;
-    A.glow(ctx, palaceX, palaceY + 20, 40, '#f77622', pulse * 0.8);
+    // Ominous violet/ember glow from palace
+    var pulse = Math.sin(t * 1.2) * 0.3 + 0.7;
+    A.glow(ctx, palaceX, palaceY + 25, 50, '#f77622', pulse * 0.9);
+    A.glow(ctx, palaceX, palaceY + 25, 35, '#feae34', pulse * 0.6);
 
-    // Layer 5: foreground ground (snow and rubble)
+    // Layer 5: NEAR buildings (darker, foreground)
+    var nearBuildings = [
+      {x: 10, w: 25, h: 50},
+      {x: 285, w: 28, h: 55}
+    ];
+    nearBuildings.forEach(function(b){
+      A.rect(ctx, b.x, 100 - b.h, b.w, b.h, '#181425');
+      A.rect(ctx, b.x + 2, 100 - b.h + 2, b.w - 4, b.h - 4, '#262b44');
+      // Frost/ice spikes on top
+      for (var sx = 0; sx < b.w; sx += 8) {
+        var spikeH = 8 + Math.sin(sx * 0.7) * 5;
+        A.tri(ctx, b.x + sx, 100 - b.h, b.x + sx + 3, 100 - b.h - spikeH, b.x + sx + 6, 100 - b.h, '#5a6988');
+        A.tri(ctx, b.x + sx + 1, 100 - b.h, b.x + sx + 3, 100 - b.h - spikeH + 3, b.x + sx + 5, 100 - b.h, '#8b9bb4');
+      }
+    });
+
+    // Layer 6: foreground ground (snow and rubble)
     A.gradient(ctx, 0, 120, 320, 60, ['#3a4466', '#5a6988', '#8b9bb4']);
 
-    // Layer 6: rubble and debris
+    // Layer 7: rubble and debris
     var debris = [[60, 140], [120, 145], [200, 142], [260, 138]];
     debris.forEach(function(d){
       A.disc(ctx, d[0], d[1], 6, 4, '#3a4466');
       A.disc(ctx, d[0], d[1] - 1, 5, 3, '#5a6988');
     });
 
-    // Layer 7: snow and embers mixing
-    A.particles(ctx, 'snow', t, { count: 30, seed: 157 });
-    A.particles(ctx, 'embers', t, { count: 15, seed: 163 });
+    // Layer 8: snow and embers mixing
+    A.particles(ctx, 'snow', t, { count: 35, seed: 157 });
+    A.particles(ctx, 'embers', t, { count: 20, seed: 163 });
 
     A.vignette(ctx, 1);
   });
