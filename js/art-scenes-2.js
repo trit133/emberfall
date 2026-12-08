@@ -1,307 +1,479 @@
 // Emberfall — Scenes Part 2: mine, desert, oasis, ruins, coast, ship, underwater, capital
+// 320x180 native scenes. Read ART.md before editing. Only Art.RAMPS colours, Art.rng/noise.
 (function(){
-  var A = window.Art;
+  var A = window.Art, R = A.RAMPS;
 
-  // --- MINE ---
-  A.scenes.mine = function(ctx, t) {
-    ctx.fillStyle = '#0d0f1a';
-    ctx.fillRect(0, 0, 160, 90);
-    // wooden supports
-    ctx.fillStyle = '#4a3b2a';
-    ctx.fillRect(20, 15, 4, 60);
-    ctx.fillRect(60, 10, 4, 65);
-    ctx.fillRect(100, 12, 4, 63);
-    ctx.fillRect(140, 15, 4, 60);
-    // cross beams
-    ctx.fillRect(20, 15, 124, 4);
-    ctx.fillRect(20, 50, 124, 3);
-    // rails
-    ctx.fillStyle = '#5F574F';
-    ctx.fillRect(0, 78, 160, 2);
-    ctx.fillRect(0, 83, 160, 2);
-    // ore veins (glinting)
-    var glint = Math.sin(t * 4) * 0.4 + 0.6;
+  // ---------- MINE: timber-braced tunnel, rails into darkness, lantern, ore glints ----------
+  A.defineScene('mine', function(ctx, t){
+    // Layer 1: deep darkness with faint depth
+    A.gradient(ctx, 0, 0, 320, 180, ['#181425', '#262b44', '#181425']);
+
+    // Layer 2: far tunnel darkness
+    A.disc(ctx, 160, 130, 60, 80, '#181425');
+    A.disc(ctx, 160, 130, 55, 75, '#262b44');
+
+    // Layer 3: rock walls with texture
+    for (var y = 0; y < 180; y += 4) {
+      var leftW = 50 + Math.sin(y * 0.08) * 15;
+      var rightW = 50 + Math.cos(y * 0.09) * 12;
+      A.dither(ctx, 0, y, leftW, 4, '#3a4466', '#5a6988', 0.35);
+      A.dither(ctx, 320 - rightW, y, rightW, 4, '#3a4466', '#5a6988', 0.35);
+    }
+
+    // Layer 4: timber supports (vertical posts)
+    var posts = [40, 100, 160, 220, 280];
+    posts.forEach(function(px){
+      A.rect(ctx, px - 3, 20, 6, 140, '#3e2731');
+      A.rect(ctx, px - 2, 20, 4, 140, '#733e39');
+      A.rect(ctx, px - 1, 20, 2, 140, '#3e2731');
+      // wood grain
+      for (var gy = 25; gy < 155; gy += 12) A.px(ctx, px, gy, '#181425');
+    });
+
+    // Layer 5: horizontal beams (ceiling and mid-level)
+    A.rect(ctx, 30, 25, 260, 5, '#3e2731');
+    A.rect(ctx, 30, 26, 260, 3, '#733e39');
+    A.rect(ctx, 30, 80, 260, 4, '#3e2731');
+    A.rect(ctx, 30, 81, 260, 2, '#733e39');
+
+    // Layer 6: rails curving into darkness
+    for (var ry = 145; ry < 180; ry++) {
+      var k = (ry - 145) / 35, cx = 160 + Math.sin(k * 1.8) * 20, half = 8 + k * 25;
+      A.rect(ctx, cx - half, ry, half * 2, 1, '#3a4466');
+      A.rect(ctx, cx - half + 2, ry, half * 2 - 4, 1, '#5a6988');
+      // rail tracks
+      A.rect(ctx, cx - half * 0.6, ry, 2, 1, '#8b9bb4');
+      A.rect(ctx, cx + half * 0.6 - 2, ry, 2, 1, '#8b9bb4');
+    }
+
+    // Layer 7: mine cart on rails
+    A.rect(ctx, 130, 135, 30, 15, '#3e2731');
+    A.rect(ctx, 132, 137, 26, 11, '#733e39');
+    A.rect(ctx, 134, 139, 22, 7, '#3e2731');
+    // wheels
+    A.disc(ctx, 138, 152, 4, 4, '#5a6988');
+    A.disc(ctx, 138, 152, 3, 3, '#8b9bb4');
+    A.disc(ctx, 152, 152, 4, 4, '#5a6988');
+    A.disc(ctx, 152, 152, 3, 3, '#8b9bb4');
+
+    // Layer 8: hanging lantern with glow
+    var lanternX = 160, lanternY = 60;
+    A.rect(ctx, lanternX - 1, lanternY - 15, 2, 15, '#5a6988');
+    A.rect(ctx, lanternX - 3, lanternY, 6, 8, '#3e2731');
+    A.rect(ctx, lanternX - 2, lanternY + 1, 4, 6, '#feae34');
+    var flicker = Math.sin(t * 5) * 0.3 + 0.7;
+    A.glow(ctx, lanternX, lanternY + 4, 35, '#feae34', flicker * 0.6);
+
+    // Layer 9: ore veins with glints
+    var glint = Math.sin(t * 3) * 0.4 + 0.6;
     ctx.globalAlpha = glint;
-    ctx.fillStyle = '#f4a83d';
-    ctx.fillRect(35, 30, 3, 3);
-    ctx.fillRect(80, 25, 2, 4);
-    ctx.fillRect(125, 35, 3, 2);
-    ctx.fillStyle = '#29ADFF';
-    ctx.fillRect(50, 55, 2, 3);
-    ctx.fillRect(110, 60, 3, 2);
+    A.rect(ctx, 60, 50, 3, 4, '#feae34');
+    A.rect(ctx, 240, 60, 2, 3, '#feae34');
+    A.rect(ctx, 80, 100, 3, 3, '#0099db');
+    A.rect(ctx, 200, 110, 2, 4, '#0099db');
     ctx.globalAlpha = 1;
-    // cart
-    ctx.fillStyle = '#5F574F';
-    ctx.fillRect(65, 72, 20, 8);
-    ctx.fillStyle = '#4a3b2a';
-    ctx.fillRect(67, 80, 4, 4);
-    ctx.fillRect(79, 80, 4, 4);
-    // lantern light
-    var lflicker = Math.sin(t * 6) * 0.2 + 0.6;
-    ctx.globalAlpha = lflicker * 0.3;
-    ctx.fillStyle = '#FFEC27';
-    ctx.fillRect(55, 20, 50, 50);
-    ctx.globalAlpha = 1;
-  };
 
-  // --- DESERT ---
-  A.scenes.desert = function(ctx, t) {
-    // hot sky
-    for (var y = 0; y < 45; y++) {
-      var r = 200 + y * 0.5, g = 150 + y * 0.3, b = 50;
-      ctx.fillStyle = 'rgb('+Math.round(r)+','+Math.round(g)+','+Math.min(255,Math.round(b+y))+')';
-      ctx.fillRect(0, y, 160, 1);
-    }
-    // sand dunes
-    ctx.fillStyle = '#f4a83d';
-    ctx.fillRect(0, 45, 160, 45);
-    // dune shapes
-    A.tri(ctx, 0, 55, 40, 40, 80, 55, '#FFA300');
-    A.tri(ctx, 60, 50, 110, 38, 160, 50, '#f4a83d');
-    A.tri(ctx, 100, 55, 140, 42, 180, 55, '#FFA300');
-    // sun
-    ctx.fillStyle = '#FFEC27';
-    ctx.fillRect(130, 8, 12, 12);
-    ctx.fillStyle = '#FFA300';
-    ctx.fillRect(132, 10, 8, 8);
-    // heat shimmer
-    for (var x = 0; x < 160; x += 6) {
-      var shim = Math.sin(t * 4 + x * 0.2) * 1.5;
-      ctx.globalAlpha = 0.15;
-      ctx.fillStyle = '#FFF1E8';
-      ctx.fillRect(x, 44 + shim, 4, 1);
+    // Layer 10: dust motes in lantern light
+    A.particles(ctx, 'dust', t, { count: 18, seed: 83, color: '#ead4aa', x: 120, y: 40, w: 80, h: 100 });
+
+    A.vignette(ctx, 1);
+  });
+
+  // ---------- DESERT: rolling dunes, heat haze, skull, huge sun, drifting sand ----------
+  A.defineScene('desert', function(ctx, t){
+    // Layer 1: hot sky gradient
+    A.gradient(ctx, 0, 0, 320, 100, ['#d77643', '#e4a672', '#ead4aa']);
+
+    // Layer 2: huge sun
+    A.disc(ctx, 240, 45, 28, 28, '#feae34');
+    A.disc(ctx, 240, 45, 25, 25, '#fee761');
+    A.glow(ctx, 240, 45, 45, '#feae34', 0.5);
+
+    // Layer 3: heat haze (dithered bands)
+    for (var hy = 95; hy < 105; hy++) {
+      var haze = Math.sin(t * 2 + hy * 0.3) * 0.3 + 0.4;
+      ctx.globalAlpha = haze * 0.3;
+      A.dither(ctx, 0, hy, 320, 1, '#ead4aa', '#ffffff', 0.5);
       ctx.globalAlpha = 1;
     }
-    // sand particles
-    for (var i = 0; i < 8; i++) {
-      var sx = ((i * 43 + Math.floor(t * 15)) % 160);
-      var sy = 50 + ((i * 17) % 30);
-      ctx.fillStyle = '#FFCCAA';
-      ctx.fillRect(sx, sy, 1, 1);
-    }
-  };
 
-  // --- OASIS ---
-  A.scenes.oasis = function(ctx, t) {
-    // sky
-    ctx.fillStyle = '#29ADFF';
-    ctx.fillRect(0, 0, 160, 40);
-    // sand
-    ctx.fillStyle = '#f4a83d';
-    ctx.fillRect(0, 40, 160, 50);
-    // water pool
-    ctx.fillStyle = '#29ADFF';
-    ctx.fillRect(50, 50, 60, 25);
-    ctx.fillStyle = '#1D2B53';
-    ctx.fillRect(55, 55, 50, 15);
+    // Layer 4: far dunes
+    A.ridge(ctx, { y: 100, amp: 15, seed: 89, scale: 0.025, color: '#b86f50', rim: '#d77643' });
+    A.ridge(ctx, { y: 110, amp: 12, seed: 97, scale: 0.03, color: '#d77643', rim: '#e4a672' });
+
+    // Layer 5: mid dunes
+    A.ridge(ctx, { y: 125, amp: 18, seed: 101, scale: 0.035, color: '#e4a672', rim: '#ead4aa' });
+
+    // Layer 6: foreground dunes
+    A.gradient(ctx, 0, 140, 320, 40, ['#ead4aa', '#e4a672', '#d77643']);
+
+    // Layer 7: bleached skull in foreground
+    var skullX = 80, skullY = 155;
+    A.disc(ctx, skullX, skullY, 8, 10, '#ead4aa');
+    A.disc(ctx, skullX, skullY - 1, 7, 9, '#c0cbdc');
+    A.disc(ctx, skullX, skullY - 2, 6, 8, '#ead4aa');
+    // eye sockets
+    A.disc(ctx, skullX - 3, skullY - 2, 2, 2, '#181425');
+    A.disc(ctx, skullX + 3, skullY - 2, 2, 2, '#181425');
+    // nose
+    A.tri(ctx, skullX - 1, skullY + 2, skullX, skullY + 4, skullX + 1, skullY + 2, '#181425');
+    // jaw
+    A.rect(ctx, skullX - 5, skullY + 5, 10, 4, '#ead4aa');
+    A.rect(ctx, skullX - 4, skullY + 6, 8, 2, '#c0cbdc');
+
+    // Layer 8: bones scattered
+    A.rect(ctx, 120, 160, 12, 2, '#ead4aa');
+    A.disc(ctx, 120, 161, 2, 2, '#ead4aa');
+    A.disc(ctx, 132, 161, 2, 2, '#ead4aa');
+    A.rect(ctx, 200, 165, 10, 2, '#ead4aa');
+
+    // Layer 9: drifting sand particles
+    A.particles(ctx, 'dust', t, { count: 30, seed: 103, color: '#ead4aa' });
+
+    A.vignette(ctx, 1);
+  });
+
+  // ---------- OASIS: palms, turquoise pool, shrine, fireflies at dusk ----------
+  A.defineScene('oasis', function(ctx, t){
+    // Layer 1: dusk sky
+    A.gradient(ctx, 0, 0, 320, 100, ['#3a4466', '#68386c', '#b55088']);
+    A.stars(ctx, 20, 107, t, 50);
+
+    // Layer 2: far dunes
+    A.ridge(ctx, { y: 95, amp: 12, seed: 109, scale: 0.025, color: '#733e39', rim: '#b86f50' });
+
+    // Layer 3: mid-ground sand
+    A.gradient(ctx, 0, 105, 320, 75, ['#b86f50', '#d77643', '#e4a672']);
+
+    // Layer 4: turquoise pool with reflections
+    var poolX = 160, poolY = 130, poolW = 120, poolH = 35;
+    A.gradient(ctx, poolX - poolW/2, poolY, poolW, poolH, ['#0099db', '#124e89', '#262b44']);
     // water shimmer
-    for (var x = 55; x < 105; x += 5) {
-      var shim = Math.sin(t * 3 + x * 0.3) * 1;
-      ctx.fillStyle = '#FFF1E8';
-      ctx.globalAlpha = 0.4;
-      ctx.fillRect(x, 58 + shim, 3, 1);
+    for (var wx = 0; wx < poolW; wx += 3) {
+      var shimmer = Math.sin(t * 2 + wx * 0.1) * 0.4 + 0.6;
+      ctx.globalAlpha = shimmer * 0.3;
+      A.rect(ctx, poolX - poolW/2 + wx, poolY + 5, 2, 1, '#2ce8f5');
       ctx.globalAlpha = 1;
     }
-    // palm trees
-    ctx.fillStyle = '#4a3b2a';
-    ctx.fillRect(40, 20, 4, 30);
-    ctx.fillRect(115, 25, 4, 25);
-    // palm fronds
-    ctx.fillStyle = '#008751';
-    A.tri(ctx, 30, 20, 42, 8, 54, 20, '#008751');
-    A.tri(ctx, 105, 25, 117, 12, 129, 25, '#008751');
-    // cactus
-    ctx.fillStyle = '#008751';
-    ctx.fillRect(140, 35, 3, 15);
-    ctx.fillRect(137, 40, 3, 2);
-    ctx.fillRect(143, 38, 3, 2);
-  };
+    // pool edge
+    A.rect(ctx, poolX - poolW/2 - 2, poolY - 2, poolW + 4, 2, '#733e39');
 
-  // --- RUINS ---
-  A.scenes.ruins = function(ctx, t) {
-    // overcast sky
-    ctx.fillStyle = '#83769C';
-    ctx.fillRect(0, 0, 160, 90);
-    // ground
-    ctx.fillStyle = '#5F574F';
-    ctx.fillRect(0, 60, 160, 30);
-    // broken columns
-    ctx.fillStyle = '#C2C3C7';
-    ctx.fillRect(20, 30, 8, 30);
-    ctx.fillRect(18, 28, 12, 4);
-    ctx.fillRect(50, 40, 6, 20);
-    ctx.fillRect(90, 25, 8, 35);
-    ctx.fillRect(88, 23, 12, 4);
-    ctx.fillRect(130, 35, 7, 25);
-    // rubble
-    ctx.fillStyle = '#83769C';
-    ctx.fillRect(30, 58, 5, 3);
-    ctx.fillRect(60, 57, 4, 4);
-    ctx.fillRect(100, 59, 6, 2);
-    ctx.fillRect(125, 56, 3, 5);
-    // vines
-    ctx.fillStyle = '#008751';
-    ctx.fillRect(22, 30, 1, 20);
-    ctx.fillRect(92, 25, 1, 25);
-    ctx.fillRect(23, 35, 3, 1);
-    ctx.fillRect(91, 40, 2, 1);
-    // dust particles
-    for (var i = 0; i < 6; i++) {
-      var dx = ((i * 47 + Math.floor(t * 6)) % 160);
-      var dy = ((i * 29 + Math.floor(t * 4)) % 50) + 10;
-      ctx.globalAlpha = 0.4;
-      ctx.fillStyle = '#C2C3C7';
-      ctx.fillRect(dx, dy, 1, 1);
-      ctx.globalAlpha = 1;
+    // Layer 5: palm trees (left and right)
+    function drawPalm(x, baseY, h){
+      // curved trunk
+      for (var ty = 0; ty < h; ty++) {
+        var curve = Math.sin(ty * 0.08) * 8;
+        A.rect(ctx, x + curve, baseY - ty, 5, 1, '#733e39');
+        A.rect(ctx, x + curve + 1, baseY - ty, 3, 1, '#b86f50');
+      }
+      // fronds (simple triangles)
+      var topY = baseY - h;
+      A.tri(ctx, x - 15, topY, x, topY - 12, x + 15, topY, '#265c42');
+      A.tri(ctx, x - 12, topY + 5, x, topY - 8, x + 12, topY + 5, '#3e8948');
+      A.tri(ctx, x - 18, topY + 3, x - 5, topY - 5, x + 5, topY + 3, '#265c42');
+      A.tri(ctx, x - 5, topY + 3, x + 5, topY - 5, x + 18, topY + 3, '#3e8948');
     }
-  };
+    drawPalm(60, 125, 50);
+    drawPalm(260, 125, 55);
 
-  // --- COAST ---
-  A.scenes.coast = function(ctx, t) {
-    // sky
-    ctx.fillStyle = '#29ADFF';
-    ctx.fillRect(0, 0, 160, 35);
-    // ocean
-    ctx.fillStyle = '#1D2B53';
-    ctx.fillRect(0, 35, 160, 30);
-    // waves
-    for (var x = 0; x < 160; x += 8) {
-      var wy = 35 + Math.sin(t * 2 + x * 0.15) * 2;
-      ctx.fillStyle = '#29ADFF';
-      ctx.fillRect(x, wy, 6, 2);
-    }
-    // foam line
-    for (var x = 0; x < 160; x += 3) {
-      var fy = 55 + Math.sin(t * 3 + x * 0.2) * 1.5;
-      ctx.fillStyle = '#FFF1E8';
-      ctx.fillRect(x, fy, 2, 1);
-    }
-    // beach/sand
-    ctx.fillStyle = '#FFCCAA';
-    ctx.fillRect(0, 58, 160, 32);
-    // rocks
-    ctx.fillStyle = '#5F574F';
-    ctx.fillRect(20, 55, 10, 6);
-    ctx.fillRect(100, 53, 12, 8);
-    ctx.fillRect(140, 56, 8, 5);
-    // cliff edge
-    ctx.fillStyle = '#5F574F';
-    ctx.fillRect(0, 30, 15, 30);
-    ctx.fillRect(15, 35, 5, 25);
-  };
+    // Layer 6: small shrine at pool edge
+    var shrineX = 220, shrineY = 125;
+    A.dither(ctx, shrineX - 10, shrineY, 20, 15, '#5a6988', '#8b9bb4', 0.4);
+    A.rect(ctx, shrineX - 8, shrineY - 2, 16, 3, '#8b9bb4');
+    A.rect(ctx, shrineX - 6, shrineY - 4, 12, 2, '#c0cbdc');
+    // ember glow inside shrine
+    var pulse = Math.sin(t * 1.5) * 0.2 + 0.4;
+    A.glow(ctx, shrineX, shrineY + 8, 15, '#f77622', pulse);
 
-  // --- SHIP ---
-  A.scenes.ship = function(ctx, t) {
-    // stormy sky
-    ctx.fillStyle = '#1D2B53';
-    ctx.fillRect(0, 0, 160, 90);
-    // dark ocean
-    ctx.fillStyle = '#0d0f1a';
-    ctx.fillRect(0, 50, 160, 40);
-    // big waves
-    for (var x = 0; x < 160; x += 6) {
-      var wy = 50 + Math.sin(t * 2.5 + x * 0.12) * 4;
-      ctx.fillStyle = '#1D2B53';
-      ctx.fillRect(x, wy, 5, 3);
-    }
-    // ship hull
-    var bob = Math.sin(t * 2) * 2;
-    ctx.fillStyle = '#4a3b2a';
-    ctx.fillRect(50, 40 + bob, 60, 15);
-    ctx.fillStyle = '#6b5a3a';
-    ctx.fillRect(55, 35 + bob, 50, 8);
-    // mast
-    ctx.fillStyle = '#4a3b2a';
-    ctx.fillRect(78, 10 + bob, 4, 30);
-    // sail
-    ctx.fillStyle = '#C2C3C7';
-    ctx.fillRect(82, 12 + bob, 20, 22);
-    // lightning flash
-    if (Math.sin(t * 7) > 0.95) {
-      ctx.globalAlpha = 0.3;
-      ctx.fillStyle = '#FFF1E8';
-      ctx.fillRect(0, 0, 160, 90);
-      ctx.globalAlpha = 1;
-    }
-  };
-
-  // --- UNDERWATER ---
-  A.scenes.underwater = function(ctx, t) {
-    // deep blue gradient
-    for (var y = 0; y < 90; y++) {
-      var b = 80 - y * 0.5;
-      ctx.fillStyle = 'rgb(0,'+Math.round(b*0.3)+','+Math.round(b)+')';
-      ctx.fillRect(0, y, 160, 1);
-    }
-    // seaweed
-    ctx.fillStyle = '#008751';
-    for (var i = 0; i < 5; i++) {
-      var sx = 15 + i * 35;
-      for (var y = 0; y < 20; y++) {
-        var sway = Math.sin(t * 2 + y * 0.3 + i) * 2;
-        ctx.fillRect(sx + sway, 70 + y, 2, 1);
+    // Layer 7: foreground sand texture
+    for (var sy = 145; sy < 180; sy += 6) {
+      for (var sx = 0; sx < 320; sx += 8) {
+        if ((sx + sy) % 16 === 0) A.px(ctx, sx, sy, '#d77643');
       }
     }
-    // bubbles rising
-    for (var i = 0; i < 8; i++) {
-      var bx = ((i * 43) % 140) + 10;
-      var by = 85 - ((i * 23 + Math.floor(t * 15)) % 80);
-      ctx.fillStyle = '#29ADFF';
-      ctx.globalAlpha = 0.5;
-      ctx.fillRect(bx, by, 2, 2);
+
+    // Layer 8: fireflies at dusk
+    A.particles(ctx, 'fireflies', t, { count: 16, seed: 113, y: 90, h: 60 });
+
+    A.vignette(ctx, 1);
+  });
+
+  // ---------- RUINS: half-buried temple, broken columns, glowing doorway, sand ----------
+  A.defineScene('ruins', function(ctx, t){
+    // Layer 1: overcast sky
+    A.gradient(ctx, 0, 0, 320, 100, ['#5a6988', '#8b9bb4', '#c0cbdc']);
+
+    // Layer 2: distant ridge
+    A.ridge(ctx, { y: 95, amp: 15, seed: 127, scale: 0.02, color: '#3a4466', rim: '#5a6988' });
+
+    // Layer 3: sandstone temple (half-buried)
+    var templeX = 160, templeY = 100;
+    // main structure
+    A.dither(ctx, templeX - 50, templeY, 100, 60, '#b86f50', '#d77643', 0.4);
+    A.rect(ctx, templeX - 50, templeY, 100, 3, '#d77643');
+    A.rect(ctx, templeX - 48, templeY + 2, 96, 2, '#e4a672');
+    // broken roof
+    A.tri(ctx, templeX - 50, templeY, templeX - 20, templeY - 20, templeX + 10, templeY, '#8b9bb4');
+    A.tri(ctx, templeX - 45, templeY + 2, templeX - 20, templeY - 15, templeX + 5, templeY + 2, '#c0cbdc');
+
+    // Layer 4: doorway with ember glow
+    var doorX = templeX, doorY = templeY + 20;
+    A.rect(ctx, doorX - 12, doorY, 24, 35, '#181425');
+    A.rect(ctx, doorX - 10, doorY + 2, 20, 31, '#3e2731');
+    // ember light inside
+    var glow = Math.sin(t * 2) * 0.3 + 0.5;
+    A.glow(ctx, doorX, doorY + 18, 25, '#f77622', glow * 0.7);
+    A.rect(ctx, doorX - 8, doorY + 5, 16, 25, '#a22633');
+    A.rect(ctx, doorX - 6, doorY + 8, 12, 20, '#e43b44');
+
+    // Layer 5: broken columns framing the view
+    var columns = [
+      {x: 60, h: 45, broken: false},
+      {x: 100, h: 30, broken: true},
+      {x: 220, h: 35, broken: true},
+      {x: 260, h: 50, broken: false}
+    ];
+    columns.forEach(function(col){
+      A.rect(ctx, col.x - 4, 145 - col.h, 8, col.h, '#8b9bb4');
+      A.rect(ctx, col.x - 3, 145 - col.h, 6, col.h, '#c0cbdc');
+      if (!col.broken) {
+        A.rect(ctx, col.x - 5, 145 - col.h - 2, 10, 3, '#8b9bb4');
+        A.rect(ctx, col.x - 4, 145 - col.h - 1, 8, 2, '#c0cbdc');
+      }
+      // column base
+      A.rect(ctx, col.x - 5, 145, 10, 3, '#5a6988');
+    });
+
+    // Layer 6: sand ground
+    A.gradient(ctx, 0, 145, 320, 35, ['#d77643', '#e4a672', '#ead4aa']);
+
+    // Layer 7: rubble
+    var rubble = [[80, 150], [140, 155], [180, 152], [240, 148]];
+    rubble.forEach(function(r){
+      A.disc(ctx, r[0], r[1], 4, 3, '#8b9bb4');
+      A.disc(ctx, r[0], r[1] - 1, 3, 2, '#c0cbdc');
+    });
+
+    // Layer 8: blowing sand
+    A.particles(ctx, 'dust', t, { count: 25, seed: 131, color: '#ead4aa' });
+
+    A.vignette(ctx, 1);
+  });
+
+  // ---------- COAST: night sea, lighthouse on cliffs, waves, wet rocks, moon ----------
+  A.defineScene('coast', function(ctx, t){
+    // Layer 1: night sky
+    A.gradient(ctx, 0, 0, 320, 90, ['#181425', '#262b44', '#3a4466']);
+    A.stars(ctx, 35, 137, t, 60);
+
+    // Layer 2: moon
+    A.disc(ctx, 260, 30, 12, 12, '#c0cbdc');
+    A.disc(ctx, 263, 27, 10, 10, '#8b9bb4');
+    A.glow(ctx, 260, 30, 28, '#8b9bb4', 0.4);
+
+    // Layer 3: ocean with waves
+    A.water(ctx, 0, 85, 320, 50, t);
+    // wave crests
+    for (var wx = 0; wx < 320; wx += 12) {
+      var wy = 85 + Math.sin(t * 2 + wx * 0.08) * 3;
+      A.rect(ctx, wx, wy, 8, 2, '#2ce8f5');
+    }
+    // foam line
+    for (var fx = 0; fx < 320; fx += 6) {
+      var fy = 132 + Math.sin(t * 3 + fx * 0.12) * 2;
+      A.rect(ctx, fx, fy, 4, 1, '#c0cbdc');
+    }
+
+    // Layer 4: cliffs on left
+    A.dither(ctx, 0, 70, 60, 80, '#3a4466', '#5a6988', 0.4);
+    A.rect(ctx, 55, 70, 5, 80, '#262b44');
+
+    // Layer 5: lighthouse on cliff
+    var lhX = 30, lhY = 50;
+    A.rect(ctx, lhX - 6, lhY, 12, 35, '#5a6988');
+    A.rect(ctx, lhX - 5, lhY, 10, 35, '#8b9bb4');
+    A.rect(ctx, lhX - 7, lhY - 2, 14, 4, '#5a6988');
+    // lighthouse light
+    var beam = Math.sin(t * 1.5) * 0.3 + 0.7;
+    A.glow(ctx, lhX, lhY + 5, 20, '#feae34', beam * 0.8);
+    A.rect(ctx, lhX - 3, lhY + 2, 6, 6, '#feae34');
+
+    // Layer 6: wet rocks in foreground
+    var rocks = [[100, 145, 15, 10], [180, 150, 12, 8], [240, 148, 18, 12]];
+    rocks.forEach(function(r){
+      A.disc(ctx, r[0], r[1], r[2], r[3], '#3a4466');
+      A.disc(ctx, r[0], r[1] - 1, r[2] - 1, r[3] - 1, '#5a6988');
+      A.disc(ctx, r[0] - 1, r[1] - 2, r[2] - 3, r[3] - 3, '#8b9bb4');
+    });
+
+    // Layer 7: wet sand/beach
+    A.gradient(ctx, 0, 135, 320, 45, ['#5a6988', '#8b9bb4', '#c0cbdc']);
+
+    // Layer 8: sea spray particles
+    A.particles(ctx, 'dust', t, { count: 20, seed: 139, color: '#c0cbdc' });
+
+    A.vignette(ctx, 1);
+  });
+
+  // ---------- SHIP: deck at sea at night, mast, rigging, lantern, rolling waves, stormy sky ----------
+  A.defineScene('ship', function(ctx, t){
+    // Layer 1: stormy sky
+    A.gradient(ctx, 0, 0, 320, 80, ['#181425', '#262b44', '#3a4466']);
+
+    // Layer 2: rolling ocean waves
+    A.water(ctx, 0, 75, 320, 105, t);
+    // large wave crests
+    for (var wx = 0; wx < 320; wx += 20) {
+      var wy = 75 + Math.sin(t * 2.5 + wx * 0.06) * 5;
+      A.rect(ctx, wx, wy, 12, 3, '#2ce8f5');
+    }
+
+    // Layer 3: ship hull
+    var hullY = 90 + Math.sin(t * 1.8) * 2;
+    A.rect(ctx, 80, hullY, 160, 25, '#3e2731');
+    A.rect(ctx, 85, hullY + 3, 150, 19, '#733e39');
+    A.rect(ctx, 90, hullY + 6, 140, 13, '#3e2731');
+
+    // Layer 4: deck
+    A.rect(ctx, 85, hullY - 2, 150, 4, '#b86f50');
+    A.rect(ctx, 87, hullY - 1, 146, 2, '#e4a672');
+
+    // Layer 5: mast
+    var mastX = 160;
+    A.rect(ctx, mastX - 2, hullY - 60, 4, 60, '#733e39');
+    A.rect(ctx, mastX - 1, hullY - 60, 2, 60, '#b86f50');
+
+    // Layer 6: rigging lines
+    A.line(ctx, mastX, hullY - 55, 100, hullY + 5, '#5a6988');
+    A.line(ctx, mastX, hullY - 55, 220, hullY + 5, '#5a6988');
+    A.line(ctx, mastX, hullY - 40, 110, hullY, '#5a6988');
+    A.line(ctx, mastX, hullY - 40, 210, hullY, '#5a6988');
+
+    // Layer 7: lantern on mast
+    var lanternY = hullY - 30;
+    A.rect(ctx, mastX - 2, lanternY, 4, 6, '#3e2731');
+    A.rect(ctx, mastX - 1, lanternY + 1, 2, 4, '#feae34');
+    var flicker = Math.sin(t * 6) * 0.3 + 0.7;
+    A.glow(ctx, mastX, lanternY + 3, 25, '#feae34', flicker * 0.7);
+
+    // Layer 8: rain
+    A.particles(ctx, 'rain', t, { count: 40, seed: 149 });
+
+    // Layer 9: lightning flash (occasional)
+    var flash = Math.sin(t * 8) > 0.97;
+    if (flash) {
+      ctx.globalAlpha = 0.2;
+      A.rect(ctx, 0, 0, 320, 180, '#ffffff');
       ctx.globalAlpha = 1;
     }
-    // light rays from above
-    ctx.globalAlpha = 0.08;
-    ctx.fillStyle = '#29ADFF';
-    ctx.fillRect(40, 0, 8, 90);
-    ctx.fillRect(90, 0, 6, 90);
-    ctx.fillRect(130, 0, 10, 90);
-    ctx.globalAlpha = 1;
-    // sandy bottom
-    ctx.fillStyle = '#FFCCAA';
-    ctx.fillRect(0, 82, 160, 8);
-  };
 
-  // --- CAPITAL ---
-  A.scenes.capital = function(ctx, t) {
-    // dark purple sky
-    ctx.fillStyle = '#1a1028';
-    ctx.fillRect(0, 0, 160, 90);
-    // distant city silhouette
-    ctx.fillStyle = '#1D2B53';
-    ctx.fillRect(20, 25, 15, 40);
-    ctx.fillRect(40, 20, 20, 45);
-    ctx.fillRect(65, 15, 30, 50);
-    ctx.fillRect(100, 22, 18, 43);
-    ctx.fillRect(125, 28, 20, 37);
-    // towers
-    ctx.fillRect(50, 10, 6, 15);
-    ctx.fillRect(75, 5, 8, 15);
-    ctx.fillRect(130, 18, 5, 12);
-    // windows (glowing)
-    var glow = Math.sin(t * 1.5) * 0.2 + 0.7;
-    ctx.globalAlpha = glow;
-    ctx.fillStyle = '#FFA300';
-    ctx.fillRect(45, 30, 3, 3);
-    ctx.fillRect(55, 35, 3, 3);
-    ctx.fillRect(70, 25, 3, 3);
-    ctx.fillRect(80, 30, 3, 3);
-    ctx.fillRect(105, 32, 3, 3);
-    ctx.fillRect(130, 38, 3, 3);
-    ctx.globalAlpha = 1;
-    // ground
-    ctx.fillStyle = '#0d0f1a';
-    ctx.fillRect(0, 65, 160, 25);
-    // gate
-    ctx.fillStyle = '#5F574F';
-    ctx.fillRect(70, 50, 20, 20);
-    ctx.fillStyle = '#1D2B53';
-    ctx.fillRect(73, 53, 14, 17);
-    // eerie glow from gate
-    ctx.globalAlpha = Math.sin(t * 2) * 0.2 + 0.3;
-    ctx.fillStyle = '#83769C';
-    ctx.fillRect(73, 53, 14, 17);
-    ctx.globalAlpha = 1;
-  };
+    A.vignette(ctx, 1);
+  });
+
+  // ---------- UNDERWATER: deep blue, light shafts, kelp, sunken ruin, bubbles ----------
+  A.defineScene('underwater', function(ctx, t){
+    // Layer 1: deep blue gradient
+    A.gradient(ctx, 0, 0, 320, 180, ['#0099db', '#124e89', '#262b44']);
+
+    // Layer 2: light shafts from above
+    for (var sx = 40; sx < 300; sx += 80) {
+      ctx.globalAlpha = 0.15;
+      A.rect(ctx, sx, 0, 12, 180, '#2ce8f5');
+      ctx.globalAlpha = 1;
+    }
+
+    // Layer 3: sandy bottom
+    A.gradient(ctx, 0, 150, 320, 30, ['#b86f50', '#d77643', '#e4a672']);
+
+    // Layer 4: sunken ruin (columns and broken walls)
+    var ruinX = 160, ruinY = 130;
+    // broken column left
+    A.rect(ctx, ruinX - 40, ruinY, 8, 25, '#8b9bb4');
+    A.rect(ctx, ruinX - 39, ruinY, 6, 25, '#c0cbdc');
+    // broken column right
+    A.rect(ctx, ruinX + 32, ruinY + 5, 8, 20, '#8b9bb4');
+    A.rect(ctx, ruinX + 33, ruinY + 5, 6, 20, '#c0cbdc');
+    // fallen column
+    A.rect(ctx, ruinX - 10, ruinY + 18, 25, 7, '#5a6988');
+    A.rect(ctx, ruinX - 8, ruinY + 19, 21, 5, '#8b9bb4');
+
+    // Layer 5: kelp swaying
+    for (var k = 0; k < 8; k++) {
+      var kx = 30 + k * 40, kbase = 150;
+      for (var ky = 0; ky < 40; ky++) {
+        var sway = Math.sin(t * 1.5 + ky * 0.1 + k) * 4;
+        A.rect(ctx, kx + sway, kbase - ky, 3, 1, '#265c42');
+        A.rect(ctx, kx + sway + 1, kbase - ky, 1, 1, '#3e8948');
+      }
+    }
+
+    // Layer 6: bubbles rising
+    A.particles(ctx, 'bubbles', t, { count: 20, seed: 151 });
+
+    // Layer 7: distant fish silhouettes
+    for (var f = 0; f < 5; f++) {
+      var fx = (50 + f * 60 + t * 20) % 340 - 10;
+      var fy = 60 + (f * 23) % 60;
+      A.tri(ctx, fx, fy, fx + 8, fy + 3, fx, fy + 6, '#3a4466');
+    }
+
+    A.vignette(ctx, 1);
+  });
+
+  // ---------- CAPITAL: shattered city, frozen spires, cold violet sky, palace glow, snow/embers ----------
+  A.defineScene('capital', function(ctx, t){
+    // Layer 1: cold violet sky
+    A.gradient(ctx, 0, 0, 320, 100, ['#181425', '#3e2731', '#68386c']);
+
+    // Layer 2: distant city silhouette
+    var buildings = [
+      {x: 40, w: 25, h: 50},
+      {x: 80, w: 30, h: 65},
+      {x: 130, w: 35, h: 75},
+      {x: 180, w: 28, h: 60},
+      {x: 230, w: 32, h: 55}
+    ];
+    buildings.forEach(function(b){
+      A.rect(ctx, b.x, 100 - b.h, b.w, b.h, '#262b44');
+      A.rect(ctx, b.x + 2, 100 - b.h + 2, b.w - 4, b.h - 4, '#3a4466');
+    });
+
+    // Layer 3: frozen spires (sharp triangles)
+    var spires = [[60, 30], [100, 45], [150, 55], [200, 40], [250, 35]];
+    spires.forEach(function(s){
+      A.tri(ctx, s[0] - 8, 100, s[0], 100 - s[1], s[0] + 8, 100, '#3a4466');
+      A.tri(ctx, s[0] - 6, 100, s[0], 100 - s[1] + 5, s[0] + 6, 100, '#5a6988');
+    });
+
+    // Layer 4: palace with ominous glow
+    var palaceX = 160, palaceY = 80;
+    A.rect(ctx, palaceX - 30, palaceY, 60, 40, '#3a4466');
+    A.rect(ctx, palaceX - 28, palaceY + 2, 56, 36, '#5a6988');
+    // palace windows
+    for (var wy = 0; wy < 3; wy++) {
+      for (var wx = 0; wx < 4; wx++) {
+        A.rect(ctx, palaceX - 20 + wx * 12, palaceY + 8 + wy * 10, 6, 8, '#feae34');
+      }
+    }
+    // ominous glow
+    var pulse = Math.sin(t * 1.2) * 0.3 + 0.6;
+    A.glow(ctx, palaceX, palaceY + 20, 40, '#f77622', pulse * 0.8);
+
+    // Layer 5: foreground ground (snow and rubble)
+    A.gradient(ctx, 0, 120, 320, 60, ['#3a4466', '#5a6988', '#8b9bb4']);
+
+    // Layer 6: rubble and debris
+    var debris = [[60, 140], [120, 145], [200, 142], [260, 138]];
+    debris.forEach(function(d){
+      A.disc(ctx, d[0], d[1], 6, 4, '#3a4466');
+      A.disc(ctx, d[0], d[1] - 1, 5, 3, '#5a6988');
+    });
+
+    // Layer 7: snow and embers mixing
+    A.particles(ctx, 'snow', t, { count: 30, seed: 157 });
+    A.particles(ctx, 'embers', t, { count: 15, seed: 163 });
+
+    A.vignette(ctx, 1);
+  });
+
 })();

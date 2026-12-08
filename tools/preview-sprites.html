@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<!-- Art contact sheet. Open tools/art-preview.html (optionally ?only=scenes|sprites|icons&t=1.5).
+     Renders every registered scene, sprite and icon, magnified, with its id underneath. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Emberfall art preview</title>
+<style>
+  body { background: #181425; color: #c0cbdc; font: 13px monospace; margin: 16px; }
+  h2 { color: #feae34; margin: 24px 0 8px; }
+  .grid { display: flex; flex-wrap: wrap; gap: 14px; }
+  figure { margin: 0; text-align: center; }
+  canvas { image-rendering: pixelated; background: #262b44; display: block; }
+  figcaption { margin-top: 4px; }
+  .missing { color: #e43b44; }
+</style>
+</head>
+<body>
+<script src="../js/art-core.js"></script>
+<script src="../js/art-scenes-1.js"></script>
+<script src="../js/art-scenes-2.js"></script>
+<script src="../js/art-scenes-3.js"></script>
+<script src="../js/art-sprites-1.js"></script>
+<script src="../js/art-sprites-2.js"></script>
+<script src="../js/art-icons.js"></script>
+<script src="../js/art-showcase.js"></script>
+<script>
+  var params = new URLSearchParams(location.search);
+  var only = 'sprites', t = parseFloat(params.get('t') || '1.5');
+  var SCENES = 'village tavern crossroads forest deepforest swamp cave mountains mine desert oasis ruins coast ship underwater capital castle throne crypt tower camp night ending_good ending_bad'.split(' ');
+  var SPRITES = 'hero goblin wolf skeleton slime bandit troll wraith spider golem dragon knight witch bat serpent demon crab mummy scorpion treant cultist kraken lich'.split(' ');
+  var ICONS = 'sword axe dagger bow shield helm armor boots potion herb bread bomb key amulet ring gem scroll map torch lantern feather skull coin book flute compass'.split(' ');
+
+  function section(title, ids, draw, size, scale){
+    var h = document.createElement('h2'); h.textContent = title; document.body.appendChild(h);
+    var grid = document.createElement('div'); grid.className = 'grid'; document.body.appendChild(grid);
+    ids.forEach(function(id){
+      var fig = document.createElement('figure'), cv = document.createElement('canvas');
+      var s = size(id); cv.width = s.w; cv.height = s.h;
+      cv.style.width = s.w * scale + 'px'; cv.style.height = s.h * scale + 'px';
+      var cap = document.createElement('figcaption'); cap.textContent = id;
+      if (!draw(cv.getContext('2d'), id)) cap.className = 'missing';
+      fig.appendChild(cv); fig.appendChild(cap); grid.appendChild(fig);
+    });
+  }
+  function native(fn){ return fn && fn.native ? ' (320)' : ' (old 160)'; }
+
+  if (!only || only === 'scenes') section('Scenes', SCENES, function(ctx, id){
+    Art.drawScene(ctx, id, t);
+    ctx.canvas.title = id + native(Art.scenes[id]);
+    return !!Art.scenes[id];
+  }, function(){ return { w: 320, h: 180 }; }, 2);
+  if (!only || only === 'sprites') section('Sprites', SPRITES, function(ctx, id){
+    Art.drawSprite(ctx, id, 2, 2, 1, { bob: false });
+    return !!Art.sprites[id];
+  }, function(id){ var s = Art.spriteSize(id); return { w: s.w + 4, h: s.h + 4 }; }, 4);
+  if (!only || only === 'icons') section('Icons', ICONS, function(ctx, id){
+    Art.drawIcon(ctx, id, 1, 1, 1);
+    return !!Art.icons[id];
+  }, function(){ return { w: 18, h: 18 }; }, 4);
+
+  // Label scenes that still use the old 160x90 art.
+  document.querySelectorAll('canvas[title]').forEach(function(cv){ cv.nextSibling.textContent = cv.title; });
+</script>
+</body>
+</html>
